@@ -79,6 +79,7 @@ export function ScanConsole({
 }: ScanConsoleProps) {
   const aiConfigured = aiStatus.ready;
   const isLocalAi = aiStatus.provider === "ollama";
+  const isGroq = aiStatus.provider === "groq";
   const router = useRouter();
   const allowRun = canRunScans(role);
 
@@ -225,7 +226,7 @@ export function ScanConsole({
         </p>
         <h1 className="font-display text-gradient text-4xl">AI Vulnerability Scanner</h1>
         <p className="max-w-2xl text-[13px] leading-relaxed text-muted">
-          Scan a project&apos;s real GitHub repository. Claude reviews the source code
+          Scan a project&apos;s real GitHub repository. An AI model reviews the source code
           for exploitable flaws, and every locked dependency is checked against the
           OSV.dev advisory database. New findings go straight into your vulnerability
           register.
@@ -249,6 +250,14 @@ export function ScanConsole({
           AI code review runs on this computer with Ollama: no API key, no cost, and your code never
           leaves your machine. Local models are slower and less thorough than Claude, so scans are
           limited to the 40 most security-relevant files.
+        </Notice>
+      )}
+      {aiConfigured && isGroq && (
+        <Notice tone="info" icon={Cpu} title="Free hosted AI (Groq)">
+          AI code review sends the selected source files to Groq, an external AI service, for
+          analysis. Don&apos;t scan code you aren&apos;t allowed to share. Because the free tier is
+          small, each scan reviews up to 10 of the most security-relevant files, and busy periods
+          may hit the shared limit; try again a little later if that happens.
         </Notice>
       )}
       {!allowRun && (
@@ -382,7 +391,7 @@ export function ScanConsole({
                     disabled={running || !aiConfigured}
                     icon={Bot}
                     title="AI code review"
-                    description={`${isLocalAi ? "A local AI model" : "Claude"} reads the source for injection, auth, access-control, secrets and other exploitable flaws.`}
+                    description={`${isLocalAi ? "A local AI model" : isGroq ? "A hosted AI model (Groq)" : "Claude"} reads the source for injection, auth, access-control, secrets and other exploitable flaws.`}
                   />
                   <ScannerToggle
                     checked={runDeps}

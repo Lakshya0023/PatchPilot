@@ -1,6 +1,6 @@
 /**
- * AI code review: sends source files to Claude and gets back structured, line-anchored
- * security findings. Scores are never taken from the model directly — the CVSS base score
+ * AI code review: sends source files to an AI model (Claude, Groq's hosted models, or a
+ * local Ollama model) and gets back structured, line-anchored security findings. Scores are never taken from the model directly — the CVSS base score
  * is recomputed from the returned vector with the official v3.1 equations.
  */
 import Anthropic from "@anthropic-ai/sdk";
@@ -18,7 +18,21 @@ const OLLAMA_BATCH_CHAR_BUDGET = 28_000;
 const OLLAMA_NUM_CTX = 16_384;
 const DEFAULT_OLLAMA_MODEL = "qwen2.5-coder:7b";
 
-export type AiProvider = "anthropic" | "ollama";
+/**
+ * Groq (hosted, free tier). The free tier allows roughly 8k tokens per minute and 200k per
+ * day per account, shared by every user of the site, so each request is kept small:
+ * ~12k characters of code (~4k tokens) plus a 3k-token answer.
+ */
+const GROQ_BASE_URL = "https://api.groq.com/openai/v1";
+const DEFAULT_GROQ_MODEL = "openai/gpt-oss-120b";
+export const GROQ_BATCH_CHAR_BUDGET = 12_000;
+const GROQ_MAX_COMPLETION_TOKENS = 3_000;
+/** Stop starting new batches after this long, so the request finishes inside the 300s limit. */
+const GROQ_TIME_BUDGET_MS = 170_000;
+/** Longest rate-limit wait we will sit through before giving up on the remaining batches. */
+const GROQ_MAX_RETRY_WAIT_S = 60;
+
+export type AiProvider = "anthropic" | "groq" | "ollama";
 
 export interface AiReviewStatus {
   ready: boolean;
@@ -41,18 +55,40 @@ function hasAnthropicCredentials(): boolean {
   return Boolean(process.env.ANTHROPIC_API_KEY?.trim() || process.env.ANTHROPIC_AUTH_TOKEN?.trim());
 }
 
+function groqApiKey(): string | null {
+  return process.env.GROQ_API_KEY?.trim() || null;
+}
+
+function groqModel(): string {
+  return process.env.GROQ_MODEL?.trim() || DEFAULT_GROQ_MODEL;
+}
+
 /**
  * Picks the AI provider: AI_PROVIDER if set; otherwise Claude when an Anthropic key is
- * present, else a local Ollama model (free, code never leaves the machine).
+ * present, then Groq when a Groq key is present, else a local Ollama model (free, code
+ * never leaves the machine).
  */
 export function resolveAiProvider(): AiProvider {
   const explicit = process.env.AI_PROVIDER?.trim().toLowerCase();
-  if (explicit === "ollama" || explicit === "anthropic") return explicit;
-  return hasAnthropicCredentials() ? "anthropic" : "ollama";
+  if (explicit === "ollama" || explicit === "anthropic" || explicit === "groq") return explicit;
+  if (hasAnthropicCredentials()) return "anthropic";
+  if (groqApiKey()) return "groq";
+  return "ollama";
 }
 
 export async function getAiReviewStatus(): Promise<AiReviewStatus> {
   const provider = resolveAiProvider();
+  if (provider === "groq") {
+    const model = `groq/${groqModel()}`;
+    return groqApiKey()
+      ? { ready: true, provider, model, message: null }
+      : {
+          ready: false,
+          provider,
+          model,
+          message: "AI_PROVIDER is set to groq but GROQ_API_KEY is empty.",
+        };
+  }
   if (provider === "anthropic") {
     return hasAnthropicCredentials()
       ? { ready: true, provider, model: AI_REVIEW_MODEL, message: null }
@@ -91,7 +127,7 @@ export async function getAiReviewStatus(): Promise<AiReviewStatus> {
       provider,
       model: `ollama/${model}`,
       message:
-        "Free local AI (Ollama) isn't running. Open the Ollama app (or run `ollama serve`), or add ANTHROPIC_API_KEY to use Claude.",
+        "Free local AI (Ollama) isn't running. Open the Ollama app (or run `ollama serve`), or add GROQ_API_KEY to use Groq's free hosted AI.",
     };
   }
 }
@@ -382,15 +418,29 @@ async function reviewBatchOllama(
     }
   }
 
+  return parseReviewJson(
+    content,
+    files,
+    `ollama/${model}`,
+    "The local AI model returned an unreadable response. Try scanning fewer files."
+  );
+}
+
+/** Parses a JSON review, keeping every finding that can be coerced into shape. */
+function parseReviewJson(
+  content: string,
+  files: SourceFile[],
+  label: string,
+  unreadableMessage: string
+): { summary: string; findings: AiFinding[] } {
   let json: unknown;
   try {
     json = JSON.parse(content);
   } catch {
-    throw new Error("The local AI model returned an unreadable response. Try scanning fewer files.");
+    throw new Error(unreadableMessage);
   }
   const root = (json ?? {}) as { summary?: unknown; findings?: unknown };
   const rawFindings = Array.isArray(root.findings) ? root.findings : [];
-  const label = `ollama/${model}`;
   const findings = rawFindings
     .map((f) => LenientFindingSchema.safeParse(f))
     .filter((r) => r.success)
@@ -399,30 +449,203 @@ async function reviewBatchOllama(
   return { summary: typeof root.summary === "string" ? root.summary.trim() : "", findings };
 }
 
+/* -------------------------------------------------------------------------- */
+/*  Groq (hosted, OpenAI-compatible API)                                       */
+/* -------------------------------------------------------------------------- */
+
+/** Groq's free tier ran out (per-minute or per-day); later batches would fail too. */
+export class AiRateLimitError extends Error {}
+
+/** JSON schema for Groq's strict structured output: no $schema key, no numeric bounds. */
+function toGroqSchema(value: unknown): unknown {
+  if (Array.isArray(value)) return value.map(toGroqSchema);
+  if (value && typeof value === "object") {
+    const out: Record<string, unknown> = {};
+    for (const [key, v] of Object.entries(value)) {
+      if (key === "$schema" || key === "minimum" || key === "maximum") continue;
+      out[key] = toGroqSchema(v);
+    }
+    return out;
+  }
+  return value;
+}
+const GROQ_REVIEW_SCHEMA = toGroqSchema(z.toJSONSchema(ReviewSchema));
+
+const sleep = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms));
+
+/** Builds the chat-completions request body; exported for tests. */
+export function buildGroqRequest(
+  model: string,
+  files: SourceFile[],
+  context: { projectName: string; repository: string | null },
+  known: KnownFinding[]
+): Record<string, unknown> {
+  const isGptOss = model.startsWith("openai/gpt-oss");
+  // Strict schema decoding is only available on some Groq models; others get JSON mode.
+  const strict = isGptOss || model.startsWith("qwen/");
+  return {
+    model,
+    temperature: 0,
+    max_completion_tokens: GROQ_MAX_COMPLETION_TOKENS,
+    ...(isGptOss ? { reasoning_effort: "low", include_reasoning: false } : {}),
+    response_format: strict
+      ? {
+          type: "json_schema",
+          json_schema: { name: "security_review", strict: true, schema: GROQ_REVIEW_SCHEMA },
+        }
+      : { type: "json_object" },
+    messages: [
+      { role: "system", content: SYSTEM_PROMPT + OLLAMA_SYSTEM_SUFFIX },
+      { role: "user", content: buildUserMessage(files, context, known) },
+    ],
+  };
+}
+
+async function reviewBatchGroq(
+  files: SourceFile[],
+  context: { projectName: string; repository: string | null },
+  known: KnownFinding[],
+  deadline: number,
+  onProgress?: (message: string) => void
+): Promise<{ summary: string; findings: AiFinding[] }> {
+  const key = groqApiKey();
+  if (!key) throw new AiConfigError("GROQ_API_KEY is not set.");
+  const model = groqModel();
+  const body = JSON.stringify(buildGroqRequest(model, files, context, known));
+
+  for (let attempt = 0; ; attempt++) {
+    const res = await fetch(`${GROQ_BASE_URL}/chat/completions`, {
+      method: "POST",
+      headers: { Authorization: `Bearer ${key}`, "Content-Type": "application/json" },
+      cache: "no-store",
+      signal: AbortSignal.timeout(120_000),
+      body,
+    });
+
+    if (res.status === 429) {
+      const wait = Math.ceil(Number(res.headers.get("retry-after")) || 20);
+      if (attempt < 2 && wait <= GROQ_MAX_RETRY_WAIT_S && Date.now() + wait * 1000 < deadline) {
+        onProgress?.(`Free AI limit reached for this minute; waiting ${wait}s before continuing`);
+        await sleep(wait * 1000);
+        continue;
+      }
+      throw new AiRateLimitError(
+        "Groq's free AI limit has been reached. Try again in a few minutes (or tomorrow if the daily limit is used up)."
+      );
+    }
+    if (res.status === 401 || res.status === 403) {
+      throw new AiConfigError("Groq rejected the API key. Check GROQ_API_KEY.");
+    }
+    if (res.status === 404) {
+      throw new AiConfigError(`Groq does not offer the model "${model}". Check GROQ_MODEL.`);
+    }
+    if (res.status === 413) {
+      throw new Error("This batch of code is too large for Groq's free tier.");
+    }
+    if (!res.ok) {
+      throw new Error(`Groq responded with HTTP ${res.status}.`);
+    }
+
+    const json = (await res.json()) as {
+      choices?: Array<{ finish_reason?: string; message?: { content?: string | null } }>;
+    };
+    const choice = json.choices?.[0];
+    if (choice?.finish_reason === "length") {
+      throw new Error("The AI review output was cut off. Try scanning a smaller code sample.");
+    }
+    return parseReviewJson(
+      choice?.message?.content ?? "",
+      files,
+      `groq/${model}`,
+      "Groq returned an unreadable response."
+    );
+  }
+}
+
+/**
+ * Cuts files that are too big for one Groq request down to whole lines that fit.
+ * Returns the notes to show the user.
+ */
+export function fitFilesToBudget(
+  files: SourceFile[],
+  budget: number
+): { files: SourceFile[]; notes: string[] } {
+  const notes: string[] = [];
+  const limit = budget - 400; // room for the path, tags and line-number prefixes' overhead
+  const fitted = files.map((file) => {
+    // line-number prefixes add ~6 characters per line
+    const lines = file.content.split(/\r?\n/);
+    let size = 0;
+    let keep = 0;
+    for (const line of lines) {
+      const cost = line.length + 7;
+      if (size + cost > limit) break;
+      size += cost;
+      keep += 1;
+    }
+    if (keep >= lines.length) return file;
+    notes.push(
+      `Only the first ${keep} of ${lines.length} lines of ${file.path} were sent to the free AI (size limit).`
+    );
+    return { ...file, content: lines.slice(0, keep).join("\n") };
+  });
+  return { files: fitted.filter((f) => f.content.trim().length > 0), notes };
+}
+
 export async function runAiCodeReview(
   files: SourceFile[],
   context: { projectName: string; repository: string | null },
   known: KnownFinding[],
   onProgress?: (message: string) => void
-): Promise<{ summary: string; findings: AiFinding[]; batches: number }> {
+): Promise<{ summary: string; findings: AiFinding[]; batches: number; notes: string[] }> {
   const status = await getAiReviewStatus();
   if (!status.ready || !status.provider) {
     throw new AiConfigError(status.message ?? "AI review is not configured.");
   }
-  if (files.length === 0) return { summary: "", findings: [], batches: 0 };
+  if (files.length === 0) return { summary: "", findings: [], batches: 0, notes: [] };
 
-  const isLocal = status.provider === "ollama";
-  const client = isLocal ? null : getClient();
-  const batches = batchFiles(files, isLocal ? OLLAMA_BATCH_CHAR_BUDGET : BATCH_CHAR_BUDGET);
+  const provider = status.provider;
+  const isLocal = provider === "ollama";
+  const notes: string[] = [];
+  let reviewFiles = files;
+  if (provider === "groq") {
+    const fitted = fitFilesToBudget(files, GROQ_BATCH_CHAR_BUDGET);
+    reviewFiles = fitted.files;
+    notes.push(...fitted.notes);
+  }
+  const client = provider === "anthropic" ? getClient() : null;
+  const budget =
+    provider === "groq" ? GROQ_BATCH_CHAR_BUDGET : isLocal ? OLLAMA_BATCH_CHAR_BUDGET : BATCH_CHAR_BUDGET;
+  const batches = batchFiles(reviewFiles, budget);
   let done = 0;
 
-  // A local model handles one request at a time efficiently; the API handles two in parallel.
-  const results = await mapWithConcurrency(batches, isLocal ? 1 : 2, async (batch) => {
+  // Groq's free tier: one batch at a time, stop early on time or rate limits.
+  const deadline = Date.now() + GROQ_TIME_BUDGET_MS;
+  let groqStopped: "time" | "limit" | null = null;
+  let groqLimitMessage = "";
+  let skipped = 0;
+
+  // Local models and Groq's free tier take one request at a time; Claude takes two.
+  const results = await mapWithConcurrency(batches, client ? 2 : 1, async (batch) => {
+    if (provider === "groq") {
+      if (!groqStopped && Date.now() > deadline) groqStopped = "time";
+      if (groqStopped) {
+        skipped += 1;
+        return { summary: "", findings: [] as AiFinding[] };
+      }
+    }
     try {
-      return client
-        ? await reviewBatchClaude(client, batch, context, known)
-        : await reviewBatchOllama(batch, context, known);
+      if (client) return await reviewBatchClaude(client, batch, context, known);
+      if (provider === "groq") return await reviewBatchGroq(batch, context, known, deadline, onProgress);
+      return await reviewBatchOllama(batch, context, known);
     } catch (error) {
+      if (error instanceof AiRateLimitError && done > 0) {
+        // keep what earlier batches found; skip the rest
+        groqStopped = "limit";
+        groqLimitMessage = error.message;
+        skipped += 1;
+        return { summary: "", findings: [] as AiFinding[] };
+      }
       if (error instanceof Anthropic.AuthenticationError) {
         throw new AiConfigError("Anthropic rejected the API key. Check ANTHROPIC_API_KEY in .env.local.");
       }
@@ -449,9 +672,18 @@ export async function runAiCodeReview(
   const byFingerprint = new Map<string, AiFinding>();
   for (const r of results) for (const f of r.findings) byFingerprint.set(f.fingerprint, f);
 
+  if (skipped > 0) {
+    notes.push(
+      groqStopped === "limit"
+        ? `${groqLimitMessage} ${batches.length - skipped} of ${batches.length} file batches were reviewed.`
+        : `AI review stopped early to finish in time: ${batches.length - skipped} of ${batches.length} file batches were reviewed.`
+    );
+  }
+
   return {
     summary: results.map((r) => r.summary).filter(Boolean).join(" "),
     findings: [...byFingerprint.values()],
     batches: batches.length,
+    notes,
   };
 }

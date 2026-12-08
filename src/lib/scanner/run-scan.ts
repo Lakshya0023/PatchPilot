@@ -19,6 +19,7 @@ import {
 import {
   AiConfigError,
   getAiReviewStatus,
+  GROQ_BATCH_CHAR_BUDGET,
   runAiCodeReview,
   type AiFinding,
   type SourceFile,
@@ -34,12 +35,15 @@ import type {
 export { ScanInputError } from "@/lib/scanner/github";
 export { AiConfigError } from "@/lib/scanner/ai-review";
 
-// Claude API budget vs. a local 7B model (slower, smaller context window)
-const AI_LIMITS = {
-  anthropic: { files: 120, chars: 420_000 },
-  ollama: { files: 40, chars: 110_000 },
-} as const;
 const MAX_FILE_BYTES = 80_000;
+
+// Claude API budget vs. Groq's free tier (~8k tokens/minute, 200k/day shared by all users)
+// vs. a local 7B model (slower, smaller context window).
+const AI_LIMITS = {
+  anthropic: { files: 120, chars: 420_000, fileChars: MAX_FILE_BYTES },
+  groq: { files: 10, chars: 36_000, fileChars: GROQ_BATCH_CHAR_BUDGET },
+  ollama: { files: 40, chars: 110_000, fileChars: MAX_FILE_BYTES },
+} as const;
 const MAX_MANIFESTS = 25;
 
 export interface ScanRequest {
@@ -100,7 +104,10 @@ function securityRelevance(path: string): number {
   return hits * 3 + workflow - depth * 0.25;
 }
 
-function selectSourceFiles(snapshot: RepoSnapshot, limits: { files: number; chars: number }) {
+function selectSourceFiles(
+  snapshot: RepoSnapshot,
+  limits: { files: number; chars: number; fileChars: number }
+) {
   const candidates = snapshot.files
     .filter((f) => isReviewableSource(f.path, f.size))
     .sort((a, b) => securityRelevance(b.path) - securityRelevance(a.path));
@@ -109,7 +116,7 @@ function selectSourceFiles(snapshot: RepoSnapshot, limits: { files: number; char
   let total = 0;
   for (const file of candidates) {
     if (chosen.length >= limits.files) break;
-    if (total + file.size > limits.chars) continue;
+    if (file.size > limits.fileChars || total + file.size > limits.chars) continue;
     chosen.push(file);
     total += file.size;
   }
@@ -282,7 +289,11 @@ export async function runScan(
       request.runAiReview && sourceFiles.length > 0
         ? (progress(
             `AI review started with ${aiStatus?.model ?? "AI"} on ${sourceFiles.length} file${sourceFiles.length === 1 ? "" : "s"}${
-              aiStatus?.provider === "ollama" ? " (running locally on this computer; this can take a few minutes)" : ""
+              aiStatus?.provider === "ollama"
+                ? " (running locally on this computer; this can take a few minutes)"
+                : aiStatus?.provider === "groq"
+                  ? " (free hosted AI; files are sent in small batches to stay within free limits)"
+                  : ""
             }`
           ),
           runAiCodeReview(
@@ -291,7 +302,7 @@ export async function runScan(
             knownAi,
             progress
           ))
-        : Promise.resolve({ summary: "", findings: [] as AiFinding[], batches: 0 }),
+        : Promise.resolve({ summary: "", findings: [] as AiFinding[], batches: 0, notes: [] as string[] }),
     ]);
 
     const depFindings = depResult.status === "fulfilled" ? depResult.value : [];
@@ -299,6 +310,7 @@ export async function runScan(
 
     const aiFindings = aiResult.status === "fulfilled" ? aiResult.value.findings : [];
     const aiSummary = aiResult.status === "fulfilled" ? aiResult.value.summary : "";
+    if (aiResult.status === "fulfilled") aiResult.value.notes.forEach(warn);
     if (aiResult.status === "rejected") warn(`AI review failed: ${toErrorMessage(aiResult.reason)}`);
 
     if (depResult.status === "rejected" && aiResult.status === "rejected") {
