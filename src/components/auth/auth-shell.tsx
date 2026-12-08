@@ -1,6 +1,6 @@
-import Link from "next/link";
 import { Database, Lock, ShieldCheck, Sparkles } from "lucide-react";
 import { BrandLogo } from "@/components/layout/brand-logo";
+import { HomeLink } from "@/components/layout/home-link";
 import { SecurityScene } from "@/components/three/security-scene";
 
 interface AuthShellProps {
@@ -35,12 +35,9 @@ export function AuthShell({ title, subtitle, children }: AuthShellProps) {
     <div className="relative min-h-screen">
       <div className="relative mx-auto flex min-h-screen max-w-6xl flex-col justify-between px-4 py-6 sm:px-6 lg:px-8">
         <header className="glass glass-rim relative flex items-center justify-between rounded-full py-2 pl-3 pr-4">
-          <Link
-            href="/"
-            className="rounded-full focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus"
-          >
+          <HomeLink className="rounded-full">
             <BrandLogo size="sm" />
-          </Link>
+          </HomeLink>
           <span className="hidden items-center gap-2 rounded-full border border-ink bg-hover px-3 py-1 text-[11px] font-medium text-ink sm:inline-flex">
             <span className="h-1.5 w-1.5 animate-pulse rounded-full bg-ink" />
             All systems secure

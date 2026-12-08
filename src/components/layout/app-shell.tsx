@@ -28,6 +28,7 @@ import { canViewAuditLogs, ROLE_LABELS } from "@/lib/security/rbac";
 import { cn, formatRelativeTime, ROLE_BADGE_META } from "@/lib/utils";
 import type { AuthContext, Notification } from "@/types/database";
 import { BrandLogo } from "@/components/layout/brand-logo";
+import { HomeLink } from "@/components/layout/home-link";
 import { Button } from "@/components/ui/button";
 import {
   DropdownMenu,
@@ -225,9 +226,9 @@ export function AppShell({
     <div className="glass glass-rim relative flex h-full flex-col justify-between overflow-y-auto rounded-[28px] px-3.5 py-5">
       <div className="space-y-5">
         <div className="flex items-center justify-between px-2">
-          <Link href="/dashboard" onClick={() => setMobileNavOpen(false)}>
+          <HomeLink onClick={() => setMobileNavOpen(false)}>
             <BrandLogo size="sm" showTagline />
-          </Link>
+          </HomeLink>
           <button
             type="button"
             onClick={() => setMobileNavOpen(false)}

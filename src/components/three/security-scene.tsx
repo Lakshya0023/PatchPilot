@@ -1,6 +1,7 @@
 "use client";
 
 import * as React from "react";
+import Image from "next/image";
 import type * as THREE_NS from "three";
 import { cn } from "@/lib/utils";
 import { HeroOrb } from "@/components/ui/hero-orb";
@@ -10,26 +11,25 @@ type RoomEnvironmentCtor =
   typeof import("three/examples/jsm/environments/RoomEnvironment.js").RoomEnvironment;
 type Variant = "hero" | "compact";
 
+/** Still frame of the hero scene, shown while it loads, on mobile and for reduced motion. */
+const HERO_POSTER = "/hero-poster.webp";
+
 interface SecuritySceneProps {
   /**
-   * `hero`: full cinematic scene (vault pedestal, two halo rings, beam,
-   * starfield, many shards). `compact`: AI core + neural shell + one ring,
-   * sized for banners and side panels.
+   * `hero`: the homepage scene (polyhedron, network, one ring, scan loop).
+   * `compact`: AI core + neural shell + one ring, sized for side panels.
    */
   variant?: Variant;
   className?: string;
 }
 
 /**
- * Real-time WebGL scene that tells PatchPilot's story:
- *  - an obsidian **AI core** wrapped in a rotating **neural network**,
- *  - resting above a stone **server vault** etched with glowing circuits,
- *  - floating **data shards**, some of which glow red as **vulnerabilities**,
- *  - a sweeping **scan ring** that turns threats champagne-gold ("patched").
+ * Real-time WebGL scene that tells PatchPilot's story.
  *
- * three.js is imported lazily on the client, rendering pauses when the
- * canvas is off-screen or the tab is hidden, and reduced-motion users get
- * a single still frame. Falls back to a CSS orb if WebGL is unavailable.
+ * three.js is loaded only after the page has painted, rendering pauses when
+ * the canvas is off-screen or the tab is hidden, and the canvas never takes
+ * clicks. The hero shows a still poster while loading, and only the poster
+ * on small screens or when the user prefers reduced motion.
  */
 export function SecurityScene({
   variant = "hero",
@@ -39,47 +39,80 @@ export function SecurityScene({
   const [status, setStatus] = React.useState<"loading" | "ready" | "fallback">(
     "loading"
   );
+  const hero = variant === "hero";
 
   React.useEffect(() => {
     const mount = mountRef.current;
     if (!mount) return;
+    if (hero) {
+      const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+      const small = window.matchMedia("(max-width: 767px)").matches;
+      if (reduceMotion || small) return; // keep the static poster
+    }
+
     let disposed = false;
     let cleanup: (() => void) | undefined;
 
-    Promise.all([
-      import("three"),
-      import("three/examples/jsm/environments/RoomEnvironment.js"),
-    ])
-      .then(([THREE, { RoomEnvironment }]) => {
-        if (disposed) return;
-        try {
-          cleanup = buildScene(THREE, RoomEnvironment, mount, variant, () => {
-            if (!disposed) setStatus("ready");
-          });
-        } catch {
-          setStatus("fallback");
-        }
-      })
-      .catch(() => {
-        if (!disposed) setStatus("fallback");
-      });
+    const load = () => {
+      Promise.all([
+        import("three"),
+        import("three/examples/jsm/environments/RoomEnvironment.js"),
+        hero ? import("./hero-scene") : null,
+      ])
+        .then(([THREE, { RoomEnvironment }, heroModule]) => {
+          if (disposed) return;
+          try {
+            const ready = () => {
+              if (!disposed) setStatus("ready");
+            };
+            cleanup = heroModule
+              ? heroModule.buildHeroScene(THREE, RoomEnvironment, mount, ready)
+              : buildCompactScene(THREE, RoomEnvironment, mount, ready);
+          } catch {
+            setStatus("fallback");
+          }
+        })
+        .catch(() => {
+          if (!disposed) setStatus("fallback");
+        });
+    };
+
+    // wait until the browser is idle so the hero text renders first
+    const idle = window.requestIdleCallback
+      ? window.requestIdleCallback(load, { timeout: 1500 })
+      : window.setTimeout(load, 250);
 
     return () => {
       disposed = true;
+      if (window.cancelIdleCallback) window.cancelIdleCallback(idle);
+      window.clearTimeout(idle);
       cleanup?.();
     };
-  }, [variant]);
+  }, [hero]);
 
   return (
-    <div aria-hidden="true" className={cn("relative", className)}>
+    <div aria-hidden="true" className={cn("pointer-events-none relative", className)}>
+      {hero && (
+        <Image
+          src={HERO_POSTER}
+          alt=""
+          fill
+          preload
+          sizes="(min-width: 768px) 55vw, 100vw"
+          className={cn(
+            "object-contain transition-opacity duration-700 ease-out",
+            status === "ready" ? "opacity-0" : "opacity-100"
+          )}
+        />
+      )}
       <div
         ref={mountRef}
         className={cn(
-          "absolute inset-0 transition-opacity duration-[1600ms] ease-out",
+          "absolute inset-0 transition-opacity duration-700 ease-out",
           status === "ready" ? "opacity-100" : "opacity-0"
         )}
       />
-      {status === "fallback" && (
+      {status === "fallback" && !hero && (
         <div className="absolute inset-0 flex items-center justify-center">
           <HeroOrb showChips={false} className="max-w-[320px]" />
         </div>
@@ -92,14 +125,13 @@ export function SecurityScene({
 /*  Scene construction                                                         */
 /* ========================================================================== */
 
-function buildScene(
+/** The compact scene used beside the sign-in forms. */
+function buildCompactScene(
   THREE: ThreeModule,
   RoomEnvironment: RoomEnvironmentCtor,
   mount: HTMLDivElement,
-  variant: Variant,
   onReady: () => void
 ): () => void {
-  const hero = variant === "hero";
   const reduceMotion = window.matchMedia(
     "(prefers-reduced-motion: reduce)"
   ).matches;
@@ -118,7 +150,7 @@ function buildScene(
     alpha: true,
     powerPreference: "high-performance",
   });
-  renderer.setPixelRatio(Math.min(window.devicePixelRatio, hero ? 1.75 : 1.5));
+  renderer.setPixelRatio(Math.min(window.devicePixelRatio, 1.5));
   renderer.setClearColor(0x000000, 0);
   renderer.outputColorSpace = THREE.SRGBColorSpace;
   renderer.toneMapping = THREE.ACESFilmicToneMapping;
@@ -142,16 +174,14 @@ function buildScene(
   const envTex = track(pmrem.fromScene(room, 0.04).texture);
   room.dispose();
   scene.environment = envTex;
-  scene.environmentIntensity = hero ? 0.32 : 0.38;
-  scene.fog = new THREE.FogExp2(WHITE, hero ? 0.04 : 0.05);
+  scene.environmentIntensity = 0.38;
+  scene.fog = new THREE.FogExp2(WHITE, 0.05);
 
-  const camera = new THREE.PerspectiveCamera(hero ? 38 : 34, 1, 0.1, 140);
-  const camBase = hero
-    ? new THREE.Vector3(0, 0.55, 11.5)
-    : new THREE.Vector3(0, 0.25, 7.4);
+  const camera = new THREE.PerspectiveCamera(34, 1, 0.1, 140);
+  const camBase = new THREE.Vector3(0, 0.25, 7.4);
   let camDistanceScale = 1;
   camera.position.copy(camBase);
-  const lookTarget = new THREE.Vector3(0, hero ? 0.35 : 0, 0);
+  const lookTarget = new THREE.Vector3(0, 0, 0);
 
 
   /* ---------- textures ---------- */
@@ -183,18 +213,18 @@ function buildScene(
 
   /* ---------- lights ---------- */
   scene.add(new THREE.AmbientLight(WHITE, 0.45));
-  const key = new THREE.SpotLight(WHITE, hero ? 220 : 120, 40, Math.PI / 6, 0.65, 1.6);
-  key.position.set(0, hero ? 10 : 7, 2.5);
+  const key = new THREE.SpotLight(WHITE, 120, 40, Math.PI / 6, 0.65, 1.6);
+  key.position.set(0, 7, 2.5);
   key.target.position.set(0, -1, 0);
   scene.add(key, key.target);
-  const rim = new THREE.PointLight(WHITE, hero ? 28 : 16, 18, 2);
+  const rim = new THREE.PointLight(WHITE, 16, 18, 2);
   rim.position.set(-4, 2.5, -3);
   scene.add(rim);
   const fill = new THREE.DirectionalLight(WHITE, 0.5);
   fill.position.set(5, 2, 6);
   scene.add(fill);
 
-  /* ---------- world group (rotates with scroll on hero) ---------- */
+  /* ---------- world group ---------- */
   const world = new THREE.Group();
   scene.add(world);
 
@@ -226,8 +256,8 @@ function buildScene(
   /* ====================================================================== */
   /*  AI core                                                                */
   /* ====================================================================== */
-  const coreY = hero ? 1.55 : 0;
-  const coreR = hero ? 0.85 : 0.95;
+  const coreY = 0;
+  const coreR = 0.95;
   const core = new THREE.Group();
   core.position.set(0, coreY, 0);
   world.add(core);
@@ -284,13 +314,13 @@ function buildScene(
   coreGlow.scale.setScalar(coreR * 4.2);
   core.add(coreGlow);
 
-  const coreLight = new THREE.PointLight(WHITE, hero ? 9 : 7, 7, 2);
+  const coreLight = new THREE.PointLight(WHITE, 7, 7, 2);
   core.add(coreLight);
 
   /* ---------- neural network shell (the "AI") ---------- */
   const neural = new THREE.Group();
   core.add(neural);
-  const nodeCount = hero ? 48 : 40;
+  const nodeCount = 40;
   const shellR = coreR * 1.95;
   const nodes: THREE_NS.Vector3[] = [];
   const golden = Math.PI * (3 - Math.sqrt(5));
@@ -312,7 +342,7 @@ function buildScene(
       track(
         new THREE.PointsMaterial({
           color: GRAY_DARK,
-          size: hero ? 0.09 : 0.1,
+          size: 0.1,
           map: dotTex,
           transparent: true,
           depthWrite: false,
@@ -344,7 +374,7 @@ function buildScene(
     )
   );
   // synapse pulses travelling along edges
-  const pulses = Array.from({ length: hero ? 10 : 8 }, (_, i) => {
+  const pulses = Array.from({ length: 8 }, (_, i) => {
     const sprite = new THREE.Sprite(
       track(
         new THREE.SpriteMaterial({
@@ -400,153 +430,10 @@ function buildScene(
   };
 
   const rings: Ring[] = [];
-  if (hero) {
-    const top = makeRing(3.55, 0.022, 3);
-    top.group.position.set(0, 2.7, -2.6);
-    top.group.rotation.set(Math.PI / 2 - 0.3, 0.06, 0.09);
-    world.add(top.group);
-    rings.push(top);
-
-    const low = makeRing(2.35, 0.02, 2);
-    low.group.position.set(0, -1.05, 0);
-    low.group.rotation.set(Math.PI / 2 - 0.2, 0, -0.06);
-    world.add(low.group);
-    rings.push(low);
-  } else {
-    const halo = makeRing(2.45, 0.02, 3);
-    halo.group.rotation.set(Math.PI / 2 - 0.55, 0, 0.32);
-    world.add(halo.group);
-    rings.push(halo);
-  }
-
-  /* ====================================================================== */
-  /*  Server vault pedestal (hero)                                           */
-  /* ====================================================================== */
-  const traceMats: THREE_NS.LineBasicMaterial[] = [];
-  if (hero) {
-    const stoneMat = track(
-      new THREE.MeshStandardMaterial({
-        color: STONE,
-        roughness: 0.88,
-        metalness: 0.04,
-        flatShading: true,
-      })
-    );
-    const block = (w: number, h: number, d: number, y: number, rough: number) => {
-      const geo = track(
-        roughen(new THREE.BoxGeometry(w, h, d, 6, 3, 5), rough)
-      );
-      const mesh = new THREE.Mesh(geo, stoneMat);
-      mesh.position.y = y;
-      world.add(mesh);
-      return mesh;
-    };
-    block(2.9, 0.42, 2.1, 0.28, 0.035); // capstone
-    block(2.35, 1.55, 1.7, -0.7, 0.03); // vault body
-    block(3.1, 0.38, 2.3, -1.65, 0.04); // plinth
-    block(1.9, 6, 1.4, -4.85, 0.05); // column into the void
-
-    // glowing seam between capstone and body
-    const seam = new THREE.Mesh(
-      track(new THREE.BoxGeometry(2.42, 0.025, 1.76)),
-      track(new THREE.MeshBasicMaterial({ color: INK, toneMapped: false }))
-    );
-    seam.position.y = 0.06;
-    world.add(seam);
-
-    // circuit traces etched into the vault's front face
-    const frontZ = 0.86;
-    const traceLines: THREE_NS.Vector3[] = [];
-    const traceDots: THREE_NS.Vector3[] = [];
-    for (let i = 0; i < 9; i++) {
-      let x = -1.0 + hash(i, 7, 7) * 2.0;
-      let y = -1.35 + hash(i, 2, 8) * 0.25;
-      const pts = [new THREE.Vector3(x, y, frontZ)];
-      const steps = 2 + Math.floor(hash(i, 4, 4) * 3);
-      for (let s = 0; s < steps; s++) {
-        if (s % 2 === 0) y = Math.min(-0.05, y + 0.25 + hash(i, s, 3) * 0.5);
-        else x = Math.max(-1.05, Math.min(1.05, x + (hash(s, i, 6) - 0.5) * 0.9));
-        pts.push(new THREE.Vector3(x, y, frontZ));
-      }
-      for (let k = 0; k < pts.length - 1; k++) traceLines.push(pts[k], pts[k + 1]);
-      traceDots.push(pts[pts.length - 1]);
-    }
-    const traceMat = track(
-      new THREE.LineBasicMaterial({
-        color: GRAY_DARK,
-        transparent: true,
-        opacity: 0.55,
-        toneMapped: false,
-      })
-    );
-    traceMats.push(traceMat);
-    world.add(
-      new THREE.LineSegments(
-        track(new THREE.BufferGeometry().setFromPoints(traceLines)),
-        traceMat
-      )
-    );
-    world.add(
-      new THREE.Points(
-        track(new THREE.BufferGeometry().setFromPoints(traceDots)),
-        track(
-          new THREE.PointsMaterial({
-            color: INK,
-            size: 0.1,
-            map: dotTex,
-            transparent: true,
-            depthWrite: false,
-            blending: THREE.NormalBlending,
-          })
-        )
-      )
-    );
-
-    // volumetric beam falling onto the core
-    const beamMat = track(
-      new THREE.ShaderMaterial({
-        transparent: true,
-        depthWrite: false,
-        blending: THREE.NormalBlending,
-        side: THREE.DoubleSide,
-        uniforms: {
-          uColor: { value: new THREE.Color(INK) },
-          uOpacity: { value: 0.16 },
-        },
-        vertexShader: /* glsl */ `
-          varying vec2 vUv;
-          varying vec3 vN;
-          varying vec3 vV;
-          void main() {
-            vUv = uv;
-            vec4 wp = modelMatrix * vec4(position, 1.0);
-            vN = normalize(mat3(modelMatrix) * normal);
-            vV = normalize(cameraPosition - wp.xyz);
-            gl_Position = projectionMatrix * viewMatrix * wp;
-          }
-        `,
-        fragmentShader: /* glsl */ `
-          uniform vec3 uColor;
-          uniform float uOpacity;
-          varying vec2 vUv;
-          varying vec3 vN;
-          varying vec3 vV;
-          void main() {
-            float facing = pow(abs(dot(normalize(vN), normalize(vV))), 2.2);
-            float fall = smoothstep(0.0, 0.35, vUv.y) * pow(vUv.y, 0.6);
-            gl_FragColor = vec4(uColor, uOpacity * facing * fall);
-          }
-        `,
-      })
-    );
-    const beam = new THREE.Mesh(
-      track(new THREE.ConeGeometry(2.6, 9.5, 64, 1, true)),
-      beamMat
-    );
-    beam.position.y = 5.0;
-    beam.visible = false; // light beam removed in the monochrome theme
-    world.add(beam);
-  }
+  const halo = makeRing(2.45, 0.02, 3);
+  halo.group.rotation.set(Math.PI / 2 - 0.55, 0, 0.32);
+  world.add(halo.group);
+  rings.push(halo);
 
   /* ====================================================================== */
   /*  Data shards — some are vulnerabilities                                 */
@@ -582,18 +469,16 @@ function buildScene(
   );
 
   type ShardState = "stone" | "threat" | "patched";
-  const bounds = hero
-    ? { x: 9, yMin: -4.2, yMax: 5.2, zMin: -8, zMax: 1.8 }
-    : { x: 4.6, yMin: -2.6, yMax: 2.6, zMin: -4, zMax: 1.8 };
-  const shardCount = hero ? 72 : 30;
+  const bounds = { x: 4.6, yMin: -2.6, yMax: 2.6, zMin: -4, zMax: 1.8 };
+  const shardCount = 30;
   const shards = Array.from({ length: shardCount }, (_, i) => {
     const mesh = new THREE.Mesh(shardGeos[i % 3], shardStone);
-    const size = (hero ? 0.045 : 0.04) + Math.pow(hash(i, 1, 1), 2.4) * (hero ? 0.2 : 0.15);
+    const size = 0.04 + Math.pow(hash(i, 1, 1), 2.4) * 0.15;
     mesh.scale.set(size, size * (0.7 + hash(i, 2, 2) * 0.6), size);
     let x = (hash(i, 3, 3) * 2 - 1) * bounds.x;
     const z = bounds.zMin + hash(i, 4, 4) * (bounds.zMax - bounds.zMin);
     // keep the area right around the core clear
-    if (Math.abs(x) < (hero ? 1.9 : 1.6) && z > -2) x += Math.sign(x || 1) * (hero ? 2.2 : 1.8);
+    if (Math.abs(x) < 1.6 && z > -2) x += Math.sign(x || 1) * 1.8;
     mesh.position.set(
       x,
       bounds.yMin + hash(i, 5, 5) * (bounds.yMax - bounds.yMin),
@@ -645,7 +530,7 @@ function buildScene(
       state === "threat" ? shardThreat : state === "patched" ? shardPatched : shardStone;
     s.glowMat.color.setHex(state === "patched" ? GRAY_LIGHT : INK);
   };
-  const targetThreats = hero ? 11 : 6;
+  const targetThreats = 6;
   // seed initial vulnerabilities among the larger, nearer shards
   shards
     .map((s, i) => ({ s, score: -Math.abs(s.size - 0.1) + hash(i, 21, 3) * 0.08 }))
@@ -654,7 +539,7 @@ function buildScene(
     .forEach(({ s }) => setShardState(s, "threat"));
 
   /* ---------- scan ring ---------- */
-  const scanR = hero ? 5.2 : 3.4;
+  const scanR = 3.4;
   const scan = new THREE.Group();
   scan.add(
     new THREE.Mesh(
@@ -694,13 +579,13 @@ function buildScene(
   world.add(scan);
   const scanTop = bounds.yMax - 0.4;
   const scanBottom = bounds.yMin + 0.4;
-  const scanPeriod = hero ? 7 : 5.5;
+  const scanPeriod = 5.5;
 
   /* ---------- starfield ---------- */
-  const starCount = hero ? 1700 : 450;
+  const starCount = 450;
   const starPos = new Float32Array(starCount * 3);
   for (let i = 0; i < starCount; i++) {
-    const r = (hero ? 28 : 18) + hash(i, 31, 7) * 40;
+    const r = 18 + hash(i, 31, 7) * 40;
     const th = hash(i, 32, 1) * Math.PI * 2;
     const ph = Math.acos(2 * hash(i, 33, 2) - 1);
     starPos[i * 3] = r * Math.sin(ph) * Math.cos(th);
@@ -714,7 +599,7 @@ function buildScene(
     track(
       new THREE.PointsMaterial({
         color: GRAY_LIGHT,
-        size: hero ? 0.16 : 0.12,
+        size: 0.12,
         map: dotTex,
         transparent: true,
         opacity: 0.85,
@@ -743,7 +628,7 @@ function buildScene(
     renderer.setSize(w, h, false);
     camera.aspect = w / h;
     // pull back on narrow / portrait viewports so the scene still fits
-    camDistanceScale = Math.min(1.9, Math.max(1, (hero ? 1.45 : 1.25) / camera.aspect));
+    camDistanceScale = Math.min(1.9, Math.max(1, 1.25 / camera.aspect));
     camera.updateProjectionMatrix();
   };
   resize();
@@ -773,18 +658,13 @@ function buildScene(
     );
     camera.lookAt(lookTarget);
 
-    if (hero) {
-      const scrollTurn = Math.min(window.scrollY, 1600) * 0.00045;
-      world.rotation.y += (scrollTurn - world.rotation.y) * Math.min(1, dt * 3);
-    }
-
     // AI core: slow turn, breathing glow, levitation
     crystal.rotation.y += dt * 0.25;
     crystal.rotation.x = Math.sin(t * 0.35) * 0.25;
     heart.rotation.y -= dt * 1.2;
     const breath = 0.5 + 0.5 * Math.sin(t * 1.6);
     coreGlowMat.opacity = 0.55 + breath * 0.35;
-    coreLight.intensity = (hero ? 7 : 5.5) + breath * 4;
+    coreLight.intensity = 5.5 + breath * 4;
     core.position.y = coreY + Math.sin(t * 0.8) * 0.08;
     neural.rotation.y -= dt * 0.12;
     neural.rotation.x = Math.sin(t * 0.15) * 0.25;
@@ -811,9 +691,7 @@ function buildScene(
         pk.mesh.rotation.z = pk.angle + Math.PI / 2;
       }
     }
-    if (!hero) rings[0].group.rotation.z += dt * 0.08;
-
-    for (const m of traceMats) m.opacity = 0.35 + 0.3 * (0.5 + 0.5 * Math.sin(t * 2.2));
+    rings[0].group.rotation.z += dt * 0.08;
 
     // scan sweep: top → bottom, then a short rest
     const phase = (t % (scanPeriod + 1.6)) / scanPeriod;

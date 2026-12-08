@@ -221,6 +221,13 @@
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;
     text-rendering: optimizeLegibility;
+    scroll-behavior: smooth;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    html {
+      scroll-behavior: auto;
+    }
   }
 
   body {
@@ -332,7 +339,7 @@
 }
 
 @utility bg-brand-conic {
-  background-color: var(--pp-primary);
+  background-color: var(--pp-ink);
 }
 
 /* Code diffs: readable in monochrome via prefix + weight, not colour */
