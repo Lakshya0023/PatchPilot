@@ -29,6 +29,9 @@ export function toSafeErrorMessage(error: unknown, fallback = "An unexpected err
   if (normalized.includes("user already registered")) {
     return "An account with this email address already exists.";
   }
+  if (normalized.includes("email rate limit")) {
+    return "We couldn't send the confirmation email right now because too many emails were sent recently. Please try again in a little while.";
+  }
   if (normalized.includes("rate limit") || normalized.includes("too many requests")) {
     return "Too many requests. Please wait a moment and try again.";
   }

@@ -48,4 +48,12 @@ describe("Safe error sanitizer", () => {
     );
     expect(unknownMsg).toBe("Request failed.");
   });
+
+  it("explains when Supabase can't send the confirmation email", () => {
+    const msg = toSafeErrorMessage({ message: "email rate limit exceeded" });
+    expect(msg).toMatch(/couldn't send the confirmation email/);
+    expect(toSafeErrorMessage({ message: "Request rate limit reached" })).toBe(
+      "Too many requests. Please wait a moment and try again."
+    );
+  });
 });

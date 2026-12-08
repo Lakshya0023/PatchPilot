@@ -33,7 +33,7 @@ export function LoginForm({
   );
   const [formError, setFormError] = React.useState<string | null>(
     callbackError
-      ? "Authentication verification failed or expired. Please sign in again."
+      ? "We couldn't finish signing you in from that link. If you just confirmed your email, your account is ready: sign in below with your email and password."
       : null
   );
   const [isSubmitting, setIsSubmitting] = React.useState(false);

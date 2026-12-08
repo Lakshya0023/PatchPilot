@@ -110,7 +110,8 @@ export function SignupForm({ supabaseConfigured }: SignupFormProps) {
           <p className="text-xs leading-relaxed text-ink">
             We sent a confirmation link to{" "}
             <span className="font-mono text-ink">{email}</span>. Open the
-            link to complete onboarding and access PatchPilot.
+            link to complete onboarding and access PatchPilot. If it doesn&apos;t arrive
+            within a few minutes, check your spam or junk folder.
           </p>
         </div>
         <Button asChild variant="outline" className="w-full">
