@@ -3,7 +3,7 @@ import { enforceApiRateLimit, requireApiAuth } from "@/lib/security/http";
 import { canRunScans } from "@/lib/security/rbac";
 import { formatZodError } from "@/lib/validations/helpers";
 import { startScanSchema } from "@/lib/validations/scan";
-import { isAiReviewConfigured } from "@/lib/scanner/ai-review";
+import { getAiReviewStatus } from "@/lib/scanner/ai-review";
 import { MIGRATION_HINT, runScan, type ScanEvent } from "@/lib/scanner/run-scan";
 import type { ScanWithProject } from "@/types/database";
 
@@ -36,7 +36,7 @@ export async function GET(request: NextRequest) {
     return NextResponse.json(
       {
         scans: [],
-        aiConfigured: isAiReviewConfigured(),
+        ai: await getAiReviewStatus(),
         migrationRequired: missing,
         error: missing ? MIGRATION_HINT : "Failed to load scan history.",
       },
@@ -48,7 +48,7 @@ export async function GET(request: NextRequest) {
     (data ?? []) as Array<ScanWithProject & { project: ScanWithProject["project"] | ScanWithProject["project"][] }>
   ).map((row) => ({ ...row, project: unwrapOne(row.project) }));
 
-  return NextResponse.json({ scans, aiConfigured: isAiReviewConfigured(), migrationRequired: false });
+  return NextResponse.json({ scans, ai: await getAiReviewStatus(), migrationRequired: false });
 }
 
 export async function POST(request: NextRequest) {

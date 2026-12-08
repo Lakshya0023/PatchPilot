@@ -17,8 +17,8 @@ import {
   type PackageRef,
 } from "@/lib/scanner/dependencies";
 import {
-  AI_REVIEW_MODEL,
   AiConfigError,
+  getAiReviewStatus,
   runAiCodeReview,
   type AiFinding,
   type SourceFile,
@@ -34,8 +34,11 @@ import type {
 export { ScanInputError } from "@/lib/scanner/github";
 export { AiConfigError } from "@/lib/scanner/ai-review";
 
-const MAX_AI_FILES = 120;
-const MAX_AI_CHARS = 420_000;
+// Claude API budget vs. a local 7B model (slower, smaller context window)
+const AI_LIMITS = {
+  anthropic: { files: 120, chars: 420_000 },
+  ollama: { files: 40, chars: 110_000 },
+} as const;
 const MAX_FILE_BYTES = 80_000;
 const MAX_MANIFESTS = 25;
 
@@ -97,7 +100,7 @@ function securityRelevance(path: string): number {
   return hits * 3 + workflow - depth * 0.25;
 }
 
-function selectSourceFiles(snapshot: RepoSnapshot) {
+function selectSourceFiles(snapshot: RepoSnapshot, limits: { files: number; chars: number }) {
   const candidates = snapshot.files
     .filter((f) => isReviewableSource(f.path, f.size))
     .sort((a, b) => securityRelevance(b.path) - securityRelevance(a.path));
@@ -105,8 +108,8 @@ function selectSourceFiles(snapshot: RepoSnapshot) {
   const chosen: typeof candidates = [];
   let total = 0;
   for (const file of candidates) {
-    if (chosen.length >= MAX_AI_FILES) break;
-    if (total + file.size > MAX_AI_CHARS) continue;
+    if (chosen.length >= limits.files) break;
+    if (total + file.size > limits.chars) continue;
     chosen.push(file);
     total += file.size;
   }
@@ -167,6 +170,9 @@ export async function runScan(
       ? `${repoRef!.owner}/${repoRef!.repo}`
       : `Pasted code: ${request.snippet?.filename || "snippet"}`;
 
+  const aiStatus = request.runAiReview ? await getAiReviewStatus() : null;
+  const aiLimits = AI_LIMITS[aiStatus?.provider ?? "anthropic"];
+
   const { data: scanRow, error: scanInsertError } = await supabase
     .from("scans")
     .insert({
@@ -176,7 +182,7 @@ export async function runScan(
       status: "running",
       target: initialTarget,
       started_by: auth.user.id,
-      ai_model: request.runAiReview ? AI_REVIEW_MODEL : null,
+      ai_model: aiStatus?.model ?? null,
     })
     .select("id")
     .single<{ id: string }>();
@@ -222,7 +228,7 @@ export async function runScan(
       }
 
       if (request.runAiReview) {
-        const { chosen, skipped } = selectSourceFiles(snapshot);
+        const { chosen, skipped } = selectSourceFiles(snapshot, aiLimits);
         if (chosen.length === 0) {
           warn("No reviewable source files were found for AI analysis.");
         } else {
@@ -274,7 +280,11 @@ export async function runScan(
           scanDependencies(packages, progress))
         : Promise.resolve([] as DependencyFinding[]),
       request.runAiReview && sourceFiles.length > 0
-        ? (progress(`AI review started with ${AI_REVIEW_MODEL} on ${sourceFiles.length} file${sourceFiles.length === 1 ? "" : "s"}`),
+        ? (progress(
+            `AI review started with ${aiStatus?.model ?? "AI"} on ${sourceFiles.length} file${sourceFiles.length === 1 ? "" : "s"}${
+              aiStatus?.provider === "ollama" ? " (running locally on this computer; this can take a few minutes)" : ""
+            }`
+          ),
           runAiCodeReview(
             sourceFiles,
             { projectName: request.project.name, repository: repoRef ? `${repoRef.owner}/${repoRef.repo}` : null },

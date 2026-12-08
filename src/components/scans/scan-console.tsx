@@ -8,6 +8,7 @@ import {
   Bot,
   CheckCircle2,
   Code2,
+  Cpu,
   FileCode2,
   GitBranch,
   History,
@@ -37,6 +38,7 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 import type { ScanFindingSummary, ScanResult } from "@/lib/scanner/run-scan";
+import type { AiReviewStatus } from "@/lib/scanner/ai-review";
 import type { AppRole, Project, ScanMode, ScanWithProject } from "@/types/database";
 
 type ScanProject = Pick<Project, "id" | "name" | "repository_url" | "environment" | "status">;
@@ -46,7 +48,7 @@ interface ScanConsoleProps {
   initialScans: ScanWithProject[];
   initialProjectId?: string;
   role: AppRole;
-  aiConfigured: boolean;
+  aiStatus: AiReviewStatus;
   migrationRequired: boolean;
 }
 
@@ -72,9 +74,11 @@ export function ScanConsole({
   initialScans,
   initialProjectId,
   role,
-  aiConfigured,
+  aiStatus,
   migrationRequired,
 }: ScanConsoleProps) {
+  const aiConfigured = aiStatus.ready;
+  const isLocalAi = aiStatus.provider === "ollama";
   const router = useRouter();
   const allowRun = canRunScans(role);
 
@@ -236,10 +240,15 @@ export function ScanConsole({
         </Notice>
       )}
       {!aiConfigured && (
-        <Notice tone="warning" icon={KeyRound} title="AI code review is not configured">
-          Add <code className="font-mono text-champagne-200">ANTHROPIC_API_KEY</code> to{" "}
-          <code className="font-mono">.env.local</code> and restart the server to enable Claude code review.
-          Dependency scanning works without it.
+        <Notice tone="warning" icon={KeyRound} title="AI code review is not available yet">
+          {aiStatus.message ?? "AI review is not configured."} Dependency scanning works without it.
+        </Notice>
+      )}
+      {aiConfigured && isLocalAi && (
+        <Notice tone="info" icon={Cpu} title={`Free local AI: ${aiStatus.model?.replace(/^ollama\//, "")}`}>
+          AI code review runs on this computer with Ollama: no API key, no cost, and your code never
+          leaves your machine. Local models are slower and less thorough than Claude, so scans are
+          limited to the 40 most security-relevant files.
         </Notice>
       )}
       {!allowRun && (
@@ -373,7 +382,7 @@ export function ScanConsole({
                     disabled={running || !aiConfigured}
                     icon={Bot}
                     title="AI code review"
-                    description="Claude reads the source for injection, auth, access-control, secrets and other exploitable flaws."
+                    description={`${isLocalAi ? "A local AI model" : "Claude"} reads the source for injection, auth, access-control, secrets and other exploitable flaws.`}
                   />
                   <ScannerToggle
                     checked={runDeps}
@@ -400,8 +409,10 @@ export function ScanConsole({
                 </Button>
                 {runAi && aiConfigured && (
                   <p className="text-center text-[10px] leading-relaxed text-stone-500">
-                    AI review sends the selected source files to Anthropic&apos;s API and uses
-                    API credits. Large repositories are sampled to their most security-relevant files.
+                    {isLocalAi
+                      ? "AI review runs locally for free and can take a few minutes on larger repositories."
+                      : "AI review sends the selected source files to Anthropic's API and uses API credits."}{" "}
+                    Large repositories are sampled to their most security-relevant files.
                   </p>
                 )}
               </form>

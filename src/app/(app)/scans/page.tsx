@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import { requirePageAuthContext } from "@/lib/auth/context";
-import { isAiReviewConfigured } from "@/lib/scanner/ai-review";
+import { getAiReviewStatus } from "@/lib/scanner/ai-review";
 import { ScanConsole } from "@/components/scans/scan-console";
 import type { Project, ScanWithProject } from "@/types/database";
 
@@ -17,7 +17,7 @@ export default async function ScansPage({ searchParams }: ScansPageProps) {
   const { supabase, auth } = await requirePageAuthContext();
   const orgId = auth.activeOrganization.id;
 
-  const [{ data: projectsData }, scansResult] = await Promise.all([
+  const [{ data: projectsData }, scansResult, aiStatus] = await Promise.all([
     supabase
       .from("projects")
       .select("id, name, repository_url, environment, status")
@@ -30,6 +30,7 @@ export default async function ScansPage({ searchParams }: ScansPageProps) {
       .eq("organization_id", orgId)
       .order("started_at", { ascending: false })
       .limit(30),
+    getAiReviewStatus(),
   ]);
 
   const migrationRequired =
@@ -59,7 +60,7 @@ export default async function ScansPage({ searchParams }: ScansPageProps) {
       initialScans={scans}
       initialProjectId={initialProjectId}
       role={auth.role}
-      aiConfigured={isAiReviewConfigured()}
+      aiStatus={aiStatus}
       migrationRequired={migrationRequired}
     />
   );
