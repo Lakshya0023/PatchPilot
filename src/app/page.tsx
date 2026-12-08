@@ -156,7 +156,7 @@ export default async function HomePage() {
           {/* headline */}
           <div className="animate-fade-up lg:max-w-[36rem]">
             <p className="mb-6 inline-flex items-center gap-2.5 text-[11px] font-medium uppercase tracking-[0.24em] text-ink">
-              <span className="h-1.5 w-1.5 animate-pulse rounded-full bg-primary" />
+              <span className="h-1.5 w-1.5 animate-pulse rounded-full bg-ink" />
               Vulnerability intelligence
             </p>
             <h1 className="font-display text-[3.4rem] leading-[0.92] sm:text-7xl lg:text-[5.6rem]">

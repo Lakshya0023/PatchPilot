@@ -409,7 +409,7 @@ export function ProjectsView({
                     <div className="flex items-center justify-between pt-1">
                       <Link
                         href={`/vulnerabilities?projectId=${project.id}`}
-                        className="inline-flex items-center gap-1 text-xs font-medium text-ink hover:text-ink"
+                        className="inline-flex items-center gap-1 text-xs font-medium link-accent"
                       >
                         <ShieldAlert className="h-3.5 w-3.5" />
                         Inspect {project.vulnerability_counts.total} findings

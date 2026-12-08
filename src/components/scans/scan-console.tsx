@@ -337,7 +337,7 @@ export function ScanConsole({
                   ) : (
                     <div className="rounded-2xl border border-ink bg-hover px-3.5 py-3 text-xs leading-relaxed text-ink">
                       This project has no GitHub repository URL.{" "}
-                      <Link href="/projects" className="font-medium underline underline-offset-2">
+                      <Link href="/projects" className="font-medium link-accent underline">
                         Add one on the Projects page
                       </Link>{" "}
                       or paste code instead.
@@ -488,7 +488,7 @@ function Notice({
     <div
       className={cn(
         "flex gap-3 rounded-3xl border px-5 py-4 text-[13px] leading-relaxed backdrop-blur-md",
-        tone === "danger" && "border-ink bg-hover text-ink",
+        tone === "danger" && "border-accent bg-hover text-ink [&>svg]:text-accent",
         tone === "warning" && "border-ink bg-hover text-ink",
         tone === "info" && "border-line bg-surface text-ink"
       )}
@@ -669,7 +669,7 @@ function ScanHistory({ scans }: { scans: ScanWithProject[] }) {
                       <td className="px-3 py-2.5 text-right tabular-nums">
                         <Link
                           href={`/vulnerabilities?projectId=${s.project_id}`}
-                          className="text-ink hover:text-ink"
+                          className="font-medium link-accent"
                         >
                           {s.findings_new} / {s.findings_total}
                         </Link>

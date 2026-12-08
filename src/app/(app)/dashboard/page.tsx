@@ -68,7 +68,7 @@ export default async function DashboardPage() {
         <div className="relative grid grid-cols-1 items-center lg:grid-cols-[1fr_minmax(320px,440px)]">
           <div className="p-7 sm:p-9">
             <p className="mb-4 inline-flex items-center gap-2.5 text-[11px] font-medium uppercase tracking-[0.22em] text-ink">
-              <span className="h-1.5 w-1.5 animate-pulse rounded-full bg-primary" />
+              <span className="h-1.5 w-1.5 animate-pulse rounded-full bg-ink" />
               Security Command Center
             </p>
             <h1 className="font-display text-gradient text-4xl leading-[1.02] sm:text-6xl">

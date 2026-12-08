@@ -36,7 +36,7 @@ export function ConfirmDialog({
       <DialogContent className="max-w-md">
         <DialogHeader>
           <div className="flex items-center gap-3">
-            <div className="chip-3d flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl bg-hover text-ink">
+            <div className="chip-3d flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl bg-hover text-accent">
               <AlertTriangle className="h-5 w-5" />
             </div>
             <div>

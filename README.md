@@ -17,6 +17,12 @@
 - **Risk Analytics**: Dedicated Recharts dashboard displaying severity distribution, workflow funnel, 14-day velocity trends, and per-project stacked risk exposure.
 - **Immutable Audit Logs**: Append-only `audit_logs` populated automatically by SQL triggers and allowlisted `SECURITY DEFINER` RPCs; restricted to Admins and Security Analysts.
 - **Notifications**: Automatic notifications on vulnerability assignments and High/Critical findings.
+- **AI Vulnerability Scanner** (`/scans`, Admins and Security Analysts): point it at a project's GitHub repository and it finds real issues, streaming progress live:
+  - **AI code review** of security-relevant source files, with CWE IDs, CVSS v3.1 vectors, affected lines and fix guidance. Runs on **free local AI via [Ollama](https://ollama.com)** by default, or on Claude (paid API key) if you prefer.
+  - **Dependency CVE scanning** of lockfiles and manifests (npm, yarn, pnpm, pip, Pipenv, Poetry, Cargo, Go modules, Bundler, Composer) against the free [OSV.dev](https://osv.dev) database, with suggested upgrade versions.
+  - Findings are de-duplicated across scans and saved as normal vulnerabilities, so they appear in the dashboard, analytics and audit log.
+- **Real Data Only**: No demo data is generated. Admins who still have sample projects from older versions can remove them from the dashboard in one click.
+- **Minimal Monochrome Design**: Clean black-and-white theme; severity is shown with grayscale badges plus text labels and icons, meeting WCAG AA contrast.
 
 ---
 
@@ -34,13 +40,15 @@
 - **Frontend**: Next.js 16 (App Router), React 19, TypeScript, Tailwind CSS v4, Radix UI Primitives, Lucide React, Recharts, Sonner
 - **Backend & Security**: Next.js Route Handlers, `src/proxy.ts` session guard, Zod v4 server validation, sliding-window rate limiter, HTTP security headers
 - **Database & Auth**: Supabase PostgreSQL, Supabase Auth (`@supabase/ssr`), Row Level Security (RLS), PL/pgSQL triggers & `SECURITY DEFINER` RPCs
+- **Vulnerability Scanning**: Ollama (local AI, free) or the Anthropic SDK (Claude, optional), OSV.dev API, GitHub REST API
+- **3D**: three.js
 - **Testing**: Vitest, Testing Library, Playwright
 
 ---
 
 ## Architecture Overview
 
-1. **Network Boundary (`src/proxy.ts`)**: Validates authenticated sessions via `supabase.auth.getUser()` and protects `/dashboard`, `/projects`, `/vulnerabilities`, `/analytics`, `/audit-logs`, and `/settings`.
+1. **Network Boundary (`src/proxy.ts`)**: Validates authenticated sessions via `supabase.auth.getUser()` and protects `/dashboard`, `/projects`, `/vulnerabilities`, `/scans`, `/analytics`, `/audit-logs`, and `/settings`.
 2. **Server Authorization (`src/lib/auth/context.ts`, `src/lib/security/rbac.ts`)**: Resolves active organization and role solely from `organization_members` in PostgreSQL (never from client payloads).
 3. **Database Enforcement (`supabase/migrations/`)**: Enforces organization isolation and least-privilege permissions with RLS, anti-self-escalation triggers, developer field-restriction triggers, and append-only audit triggers.
 
@@ -68,23 +76,52 @@ NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY=your-publishable-or-anon-key
 NEXT_PUBLIC_SITE_URL=http://localhost:3000
 ```
 
-> **Security Note**: Never place your Supabase `service_role` key in frontend code, `NEXT_PUBLIC_*` variables, or commit `.env.local` to version control.
+Scanner settings (all server-only, all optional):
+
+```env
+# Which AI does code review: "ollama" (free, local) or "anthropic" (Claude, paid).
+# Default: anthropic if ANTHROPIC_API_KEY is set, otherwise ollama.
+AI_PROVIDER=ollama
+OLLAMA_BASE_URL=http://127.0.0.1:11434
+OLLAMA_MODEL=qwen2.5-coder:7b
+
+# Only needed for Claude code review (paid, billed per use).
+ANTHROPIC_API_KEY=
+
+# Read-only GitHub token: lets you scan private repos and raises the
+# GitHub API limit from 60 to 5,000 requests/hour.
+GITHUB_TOKEN=
+```
+
+> **Security Note**: Never place your Supabase `service_role` key, `ANTHROPIC_API_KEY` or `GITHUB_TOKEN` in frontend code or `NEXT_PUBLIC_*` variables, and never commit `.env.local` to version control.
 
 ### 3. Apply Supabase Database Migrations
 Open your Supabase **SQL Editor** and run the migrations in order:
 1. `supabase/migrations/202612060001_initial_schema.sql`
 2. `supabase/migrations/202612060002_rls_and_security.sql`
+3. `supabase/migrations/202612070001_fix_grants_and_rls.sql`
+4. `supabase/migrations/202612080001_ai_scans.sql` (scan history and AI findings)
 
-*(Optional)* To populate realistic sample data:
-- Sign up your first account in the app and click **Load Demo Dataset** on the dashboard, **or**
-- Run `supabase/seed.sql` in the Supabase SQL Editor after signing up.
+### 4. Set Up Free Local AI (for AI code review)
+Install [Ollama](https://ollama.com), then download the code model (about 4.7 GB, one time):
 
-### 4. Configure Supabase Auth Redirect URLs
+```bash
+ollama pull qwen2.5-coder:7b
+```
+
+Keep Ollama running while you scan. The Scanner page shows whether the AI is ready. Dependency CVE scanning works without any AI.
+
+> Local AI only works when the app runs on your own machine. On a hosted deployment (e.g. Vercel), either point `OLLAMA_BASE_URL` at a server running Ollama or use Claude with `ANTHROPIC_API_KEY`.
+
+### 5. Add Your Projects
+Sign up (this creates your organization with you as Admin), add your projects with their GitHub repository URLs, then open **Scanner** to run a scan. Findings are saved as vulnerabilities automatically.
+
+### 6. Configure Supabase Auth Redirect URLs
 In **Supabase Dashboard → Authentication → URL Configuration**, add:
 - `http://localhost:3000/api/auth/callback`
 - `https://<your-production-domain>/api/auth/callback`
 
-### 5. Run Locally
+### 7. Run Locally
 ```bash
 npm run dev
 ```
@@ -119,6 +156,7 @@ npm run test:e2e
    - `NEXT_PUBLIC_SUPABASE_URL`
    - `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` (or `NEXT_PUBLIC_SUPABASE_ANON_KEY`)
    - `NEXT_PUBLIC_SITE_URL` (`https://<your-app>.vercel.app`)
+   - Optional, for the scanner: `AI_PROVIDER`, `OLLAMA_BASE_URL`, `OLLAMA_MODEL`, `ANTHROPIC_API_KEY`, `GITHUB_TOKEN` (see step 2 above)
 4. Deploy and update Supabase **Authentication → URL Configuration** with your Vercel callback URL (`https://<your-app>.vercel.app/api/auth/callback`).
 
 ---

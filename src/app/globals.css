@@ -17,9 +17,14 @@
   --pp-ink: #0a0a0a; /* primary text */
   --pp-muted: #6b6b6b; /* secondary text, file paths */
 
+  /* Accent — red, used only for primary buttons, links, active states and critical alerts.
+     #dc2626 on #fff is 4.83:1 and #fff on #dc2626 is 4.83:1; #b91c1c on #fff is 6.47:1 (WCAG AA) */
+  --pp-accent: #dc2626;
+  --pp-accent-hover: #b91c1c;
+
   /* Actions */
-  --pp-primary: #0a0a0a;
-  --pp-primary-hover: #262626;
+  --pp-primary: var(--pp-accent);
+  --pp-primary-hover: var(--pp-accent-hover);
   --pp-on-primary: #ffffff;
   --pp-focus: #0a0a0a;
 
@@ -27,8 +32,8 @@
   --pp-code-bg: #f5f5f5;
   --pp-code-fg: #0a0a0a;
 
-  /* Severity — grayscale, always paired with a text label and an icon */
-  --pp-sev-critical-bg: #0a0a0a;
+  /* Severity — critical uses the red accent; the rest are grayscale. Always paired with a text label and an icon */
+  --pp-sev-critical-bg: var(--pp-accent);
   --pp-sev-critical-fg: #ffffff;
   --pp-sev-high-bg: #404040;
   --pp-sev-high-fg: #ffffff;
@@ -39,7 +44,7 @@
   --pp-sev-low-fg: #404040;
 
   /* Chart series for severity (each >= 3:1 against white for non-text contrast) */
-  --pp-chart-critical: #0a0a0a;
+  --pp-chart-critical: var(--pp-accent);
   --pp-chart-high: #404040;
   --pp-chart-medium: #5c5c5c;
   --pp-chart-low: #767676;
@@ -54,7 +59,7 @@
   --surface: var(--pp-surface);
   --surface-elevated: var(--pp-canvas);
   --border-subtle: var(--pp-line);
-  --accent: var(--pp-ink);
+  --accent: var(--pp-accent);
 
   --ease-spring: cubic-bezier(0.22, 1.2, 0.36, 1);
   --ease-smooth: cubic-bezier(0.22, 1, 0.36, 1);
@@ -70,6 +75,8 @@
   --color-line: var(--pp-line);
   --color-ink: var(--pp-ink);
   --color-muted: var(--pp-muted);
+  --color-accent: var(--pp-accent);
+  --color-accent-hover: var(--pp-accent-hover);
   --color-primary: var(--pp-primary);
   --color-primary-hover: var(--pp-primary-hover);
   --color-on-primary: var(--pp-on-primary);
@@ -258,6 +265,17 @@
    ========================================================================== */
 
 /* Panel: cards, sidebars, headers */
+/* Text links — red accent, underline on hover */
+@utility link-accent {
+  color: var(--pp-accent);
+  text-underline-offset: 2px;
+  transition: color 0.2s ease;
+  &:hover {
+    color: var(--pp-accent-hover);
+    text-decoration-line: underline;
+  }
+}
+
 @utility glass {
   background: var(--pp-surface);
   border: 1px solid var(--pp-line);

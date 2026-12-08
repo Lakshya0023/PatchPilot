@@ -37,7 +37,7 @@ export function KpiGrid({ metrics }: KpiGridProps) {
       value: metrics.criticalVulnerabilities,
       subtext: "CVSS 9.0 – 10.0",
       icon: AlertOctagon,
-      accent: "text-ink bg-hover",
+      accent: "text-accent bg-hover",
       orb: "bg-transparent",
     },
     {

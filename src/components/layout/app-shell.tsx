@@ -279,7 +279,7 @@ export function AppShell({
                       {ROLE_LABELS[m.role]}
                     </p>
                   </div>
-                  {active && <Check className="h-3.5 w-3.5 text-ink" />}
+                  {active && <Check className="h-3.5 w-3.5 text-accent" />}
                 </DropdownMenuItem>
               );
             })}
@@ -312,7 +312,7 @@ export function AppShell({
                 {isActive && (
                   <span
                     aria-hidden="true"
-                    className="absolute -left-[7px] top-1/2 h-5 w-1 -translate-y-1/2 rounded-full bg-ink"
+                    className="absolute -left-[7px] top-1/2 h-5 w-1 -translate-y-1/2 rounded-full bg-accent"
                   />
                 )}
                 <span className="flex items-center gap-3">
@@ -320,7 +320,7 @@ export function AppShell({
                     className={cn(
                       "flex h-7 w-7 items-center justify-center rounded-xl transition-all duration-300",
                       isActive
-                        ? "chip-3d text-ink"
+                        ? "chip-3d text-accent"
                         : "text-muted group-hover:text-ink"
                     )}
                   >
@@ -596,7 +596,7 @@ function Avatar({ name }: { name: string }) {
       .join("") || "?";
   return (
     <span className="relative flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-brand-conic p-[1.5px]">
-      <span className="flex h-full w-full items-center justify-center rounded-full bg-primary text-[11px] font-semibold text-on-primary">
+      <span className="flex h-full w-full items-center justify-center rounded-full bg-ink text-[11px] font-semibold text-canvas">
         {initials}
       </span>
     </span>

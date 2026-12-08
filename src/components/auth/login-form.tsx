@@ -99,9 +99,9 @@ export function LoginForm({
       {formError && (
         <div
           role="alert"
-          className="flex items-start gap-2.5 rounded-lg border border-ink bg-hover px-3.5 py-2.5 text-xs text-ink"
+          className="flex items-start gap-2.5 rounded-lg border border-accent bg-hover px-3.5 py-2.5 text-xs text-ink"
         >
-          <ShieldAlert className="mt-0.5 h-4 w-4 shrink-0 text-ink" />
+          <ShieldAlert className="mt-0.5 h-4 w-4 shrink-0 text-accent" />
           <span>{formError}</span>
         </div>
       )}
@@ -133,7 +133,7 @@ export function LoginForm({
             <Label htmlFor="login-password">Password</Label>
             <Link
               href="/reset-password"
-              className="text-[11px] font-medium text-ink hover:text-ink transition-colors"
+              className="text-[11px] font-medium link-accent"
             >
               Forgot password?
             </Link>
@@ -180,7 +180,7 @@ export function LoginForm({
         New to PatchPilot?{" "}
         <Link
           href="/signup"
-          className="font-medium text-ink hover:text-ink transition-colors"
+          className="font-medium link-accent"
         >
           Create a workspace account
         </Link>

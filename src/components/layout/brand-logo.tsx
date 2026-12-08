@@ -19,7 +19,7 @@ export function BrandLogo({
         className="relative flex items-center justify-center rounded-[30%] bg-brand-conic p-px transition-transform duration-500 ease-[cubic-bezier(0.22,1.2,0.36,1)] group-hover:-rotate-6 group-hover:scale-105"
         style={{ width: iconSize, height: iconSize }}
       >
-        <div className="relative flex h-full w-full items-center justify-center overflow-hidden rounded-[30%] bg-primary">
+        <div className="relative flex h-full w-full items-center justify-center overflow-hidden rounded-[30%] bg-ink">
           {/* top reflection (removed in the monochrome theme) */}
           <span
             aria-hidden="true"

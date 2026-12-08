@@ -127,9 +127,9 @@ export function SignupForm({ supabaseConfigured }: SignupFormProps) {
       {formError && (
         <div
           role="alert"
-          className="flex items-start gap-2.5 rounded-lg border border-ink bg-hover px-3.5 py-2.5 text-xs text-ink"
+          className="flex items-start gap-2.5 rounded-lg border border-accent bg-hover px-3.5 py-2.5 text-xs text-ink"
         >
-          <ShieldAlert className="mt-0.5 h-4 w-4 shrink-0 text-ink" />
+          <ShieldAlert className="mt-0.5 h-4 w-4 shrink-0 text-accent" />
           <span>{formError}</span>
         </div>
       )}
@@ -269,7 +269,7 @@ export function SignupForm({ supabaseConfigured }: SignupFormProps) {
         Already have an account?{" "}
         <Link
           href="/login"
-          className="font-medium text-ink hover:text-ink transition-colors"
+          className="font-medium link-accent"
         >
           Sign in
         </Link>

@@ -421,7 +421,7 @@ export function VulnerabilitiesView({
                   setStatusFilter("all");
                   setProjectFilter("all");
                 }}
-                className="text-ink hover:text-ink cursor-pointer"
+                className="font-medium link-accent cursor-pointer"
               >
                 Clear filters
               </button>
