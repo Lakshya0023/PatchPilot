@@ -5,6 +5,7 @@ import { formatZodError } from "@/lib/validations/helpers";
 import { startScanSchema } from "@/lib/validations/scan";
 import { getAiReviewStatus } from "@/lib/scanner/ai-review";
 import { MIGRATION_HINT, runScan, type ScanEvent } from "@/lib/scanner/run-scan";
+import { checkScanQuota, SCAN_LIMIT } from "@/lib/scanner/scan-limits";
 import type { ScanWithProject } from "@/types/database";
 
 // Repository scans fetch files from GitHub, query OSV.dev and run an AI review: allow time.
@@ -63,14 +64,24 @@ export async function POST(request: NextRequest) {
     );
   }
 
-  // Scans are expensive (GitHub + OSV + AI tokens): keep the budget tight per user.
+  // Scans are expensive (GitHub + OSV + AI). First a cheap in-memory check
+  // (catches rapid bursts on this server), then the real per-user limit,
+  // counted from the database so it holds across every server instance.
   const rateLimit = enforceApiRateLimit(
     request,
     "scans-start",
-    { limit: 8, windowMs: 10 * 60_000 },
+    { limit: SCAN_LIMIT.maxScans, windowMs: SCAN_LIMIT.windowMs },
     auth.user.id
   );
   if (rateLimit.response) return rateLimit.response;
+
+  const quota = await checkScanQuota(supabase, auth.user.id);
+  if (!quota.allowed) {
+    return NextResponse.json(
+      { error: quota.error, retryAfterSeconds: quota.retryAfterSeconds },
+      { status: quota.status, headers: { "Retry-After": String(quota.retryAfterSeconds) } }
+    );
+  }
 
   let body: unknown;
   try {
