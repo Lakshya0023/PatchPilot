@@ -112,15 +112,15 @@ export function ResetPasswordForm({
 
   if (sent) {
     return (
-      <div className="space-y-4 rounded-xl border border-emerald-500/30 bg-emerald-500/10 p-5 text-center">
-        <CheckCircle2 className="mx-auto h-9 w-9 text-emerald-400" />
+      <div className="space-y-4 rounded-xl border border-ink bg-hover p-5 text-center">
+        <CheckCircle2 className="mx-auto h-9 w-9 text-ink" />
         <div className="space-y-1">
-          <h2 className="text-sm font-semibold text-white">
+          <h2 className="text-sm font-semibold text-ink">
             Recovery instructions dispatched
           </h2>
-          <p className="text-xs leading-relaxed text-stone-300">
+          <p className="text-xs leading-relaxed text-ink">
             If an account matches{" "}
-            <span className="font-mono text-champagne-300">{email}</span>, a secure
+            <span className="font-mono text-ink">{email}</span>, a secure
             password reset link has been sent.
           </p>
         </div>
@@ -138,9 +138,9 @@ export function ResetPasswordForm({
       {formError && (
         <div
           role="alert"
-          className="flex items-start gap-2.5 rounded-lg border border-rose-500/35 bg-rose-500/10 px-3.5 py-2.5 text-xs text-rose-200"
+          className="flex items-start gap-2.5 rounded-lg border border-ink bg-hover px-3.5 py-2.5 text-xs text-ink"
         >
-          <ShieldAlert className="mt-0.5 h-4 w-4 shrink-0 text-rose-400" />
+          <ShieldAlert className="mt-0.5 h-4 w-4 shrink-0 text-ink" />
           <span>{formError}</span>
         </div>
       )}
@@ -150,7 +150,7 @@ export function ResetPasswordForm({
           <div className="space-y-1.5">
             <Label htmlFor="new-password">New password</Label>
             <div className="relative">
-              <Lock className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-stone-500" />
+              <Lock className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-muted" />
               <Input
                 id="new-password"
                 type="password"
@@ -163,14 +163,14 @@ export function ResetPasswordForm({
               />
             </div>
             {fieldErrors.password && (
-              <p className="text-[11px] text-rose-400">{fieldErrors.password}</p>
+              <p className="text-[11px] text-ink">{fieldErrors.password}</p>
             )}
           </div>
 
           <div className="space-y-1.5">
             <Label htmlFor="confirm-new-password">Confirm new password</Label>
             <div className="relative">
-              <Lock className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-stone-500" />
+              <Lock className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-muted" />
               <Input
                 id="confirm-new-password"
                 type="password"
@@ -183,7 +183,7 @@ export function ResetPasswordForm({
               />
             </div>
             {fieldErrors.confirmPassword && (
-              <p className="text-[11px] text-rose-400">
+              <p className="text-[11px] text-ink">
                 {fieldErrors.confirmPassword}
               </p>
             )}
@@ -205,7 +205,7 @@ export function ResetPasswordForm({
           <div className="space-y-1.5">
             <Label htmlFor="reset-email">Account email</Label>
             <div className="relative">
-              <Mail className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-stone-500" />
+              <Mail className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-muted" />
               <Input
                 id="reset-email"
                 type="email"
@@ -219,7 +219,7 @@ export function ResetPasswordForm({
               />
             </div>
             {fieldErrors.email && (
-              <p className="text-[11px] text-rose-400">{fieldErrors.email}</p>
+              <p className="text-[11px] text-ink">{fieldErrors.email}</p>
             )}
           </div>
 
@@ -240,11 +240,11 @@ export function ResetPasswordForm({
         </form>
       )}
 
-      <div className="border-t border-white/[0.08] pt-4 text-center text-xs text-stone-400">
+      <div className="border-t border-line pt-4 text-center text-xs text-muted">
         Remembered your credentials?{" "}
         <Link
           href="/login"
-          className="font-medium text-champagne-300 hover:text-champagne-200 transition-colors"
+          className="font-medium text-ink hover:text-ink transition-colors"
         >
           Back to Sign In
         </Link>

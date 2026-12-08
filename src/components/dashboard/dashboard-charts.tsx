@@ -29,13 +29,13 @@ interface DashboardChartsProps {
 }
 
 const TOOLTIP_STYLE = {
-  backgroundColor: "rgba(15,23,42,0.72)",
-  border: "1px solid rgba(255,255,255,0.12)",
+  backgroundColor: "var(--pp-canvas)",
+  border: "1px solid var(--pp-line)",
   borderRadius: "14px",
-  boxShadow: "inset 0 1px 0 rgba(255,255,255,0.12), 0 16px 40px -10px rgba(0,0,0,0.7)",
+  boxShadow: "var(--pp-shadow-overlay)",
   padding: "8px 12px",
   fontSize: "12px",
-  color: "#f5f1ea",
+  color: "var(--pp-ink)",
 };
 
 const emptySubscribe = () => () => {};
@@ -59,13 +59,13 @@ export function DashboardCharts({ metrics }: DashboardChartsProps) {
                 Discovered findings vs. verified remediations over the last 14 days
               </CardDescription>
             </div>
-            <div className="flex items-center gap-3 text-[11px] text-stone-400">
+            <div className="flex items-center gap-3 text-[11px] text-muted">
               <span className="inline-flex items-center gap-1.5">
-                <span className="h-2 w-2 rounded-full bg-rose-400" />
+                <span className="h-2 w-2 rounded-full bg-[var(--pp-chart-critical)]" />
                 Discovered
               </span>
               <span className="inline-flex items-center gap-1.5">
-                <span className="h-2 w-2 rounded-full bg-emerald-400" />
+                <span className="h-2 w-2 rounded-full bg-[var(--pp-chart-info)]" />
                 Resolved
               </span>
             </div>
@@ -83,24 +83,24 @@ export function DashboardCharts({ metrics }: DashboardChartsProps) {
                 >
                   <defs>
                     <linearGradient id="gradDiscovered" x1="0" y1="0" x2="0" y2="1">
-                      <stop offset="5%" stopColor="#f43f5e" stopOpacity={0.35} />
-                      <stop offset="95%" stopColor="#f43f5e" stopOpacity={0} />
+                      <stop offset="5%" stopColor="var(--pp-chart-critical)" stopOpacity={0.35} />
+                      <stop offset="95%" stopColor="var(--pp-chart-critical)" stopOpacity={0} />
                     </linearGradient>
                     <linearGradient id="gradResolved" x1="0" y1="0" x2="0" y2="1">
-                      <stop offset="5%" stopColor="#10b981" stopOpacity={0.35} />
-                      <stop offset="95%" stopColor="#10b981" stopOpacity={0} />
+                      <stop offset="5%" stopColor="var(--pp-chart-info)" stopOpacity={0.35} />
+                      <stop offset="95%" stopColor="var(--pp-chart-info)" stopOpacity={0} />
                     </linearGradient>
                   </defs>
-                  <CartesianGrid strokeDasharray="3 3" stroke="rgba(168,162,158,0.1)" />
+                  <CartesianGrid strokeDasharray="3 3" stroke="var(--pp-line)" />
                   <XAxis
                     dataKey="date"
-                    tick={{ fill: "#a8a29e", fontSize: 11 }}
+                    tick={{ fill: "var(--pp-muted)", fontSize: 11 }}
                     tickLine={false}
                     axisLine={false}
                   />
                   <YAxis
                     allowDecimals={false}
-                    tick={{ fill: "#a8a29e", fontSize: 11 }}
+                    tick={{ fill: "var(--pp-muted)", fontSize: 11 }}
                     tickLine={false}
                     axisLine={false}
                   />
@@ -111,7 +111,7 @@ export function DashboardCharts({ metrics }: DashboardChartsProps) {
                     type="monotone"
                     dataKey="discovered"
                     name="Discovered"
-                    stroke="#f43f5e"
+                    stroke="var(--pp-chart-critical)"
                     strokeWidth={2}
                     fillOpacity={1}
                     fill="url(#gradDiscovered)"
@@ -120,7 +120,7 @@ export function DashboardCharts({ metrics }: DashboardChartsProps) {
                     type="monotone"
                     dataKey="resolved"
                     name="Resolved"
-                    stroke="#10b981"
+                    stroke="var(--pp-chart-info)"
                     strokeWidth={2}
                     fillOpacity={1}
                     fill="url(#gradResolved)"
@@ -150,21 +150,21 @@ export function DashboardCharts({ metrics }: DashboardChartsProps) {
                   data={metrics.severityDistribution}
                   margin={{ top: 10, right: 12, left: -16, bottom: 0 }}
                 >
-                  <CartesianGrid strokeDasharray="3 3" stroke="rgba(168,162,158,0.1)" />
+                  <CartesianGrid strokeDasharray="3 3" stroke="var(--pp-line)" />
                   <XAxis
                     dataKey="label"
-                    tick={{ fill: "#a8a29e", fontSize: 11 }}
+                    tick={{ fill: "var(--pp-muted)", fontSize: 11 }}
                     tickLine={false}
                     axisLine={false}
                   />
                   <YAxis
                     allowDecimals={false}
-                    tick={{ fill: "#a8a29e", fontSize: 11 }}
+                    tick={{ fill: "var(--pp-muted)", fontSize: 11 }}
                     tickLine={false}
                     axisLine={false}
                   />
                   <Tooltip
-                    cursor={{ fill: "rgba(168,162,158,0.06)" }}
+                    cursor={{ fill: "var(--pp-hover)" }}
                     contentStyle={TOOLTIP_STYLE}
                   />
                   <Bar dataKey="count" name="Findings" radius={[6, 6, 0, 0]}>

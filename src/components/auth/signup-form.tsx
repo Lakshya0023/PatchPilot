@@ -101,15 +101,15 @@ export function SignupForm({ supabaseConfigured }: SignupFormProps) {
 
   if (emailSent) {
     return (
-      <div className="space-y-4 rounded-xl border border-emerald-500/30 bg-emerald-500/10 p-5 text-center">
-        <CheckCircle2 className="mx-auto h-9 w-9 text-emerald-400" />
+      <div className="space-y-4 rounded-xl border border-ink bg-hover p-5 text-center">
+        <CheckCircle2 className="mx-auto h-9 w-9 text-ink" />
         <div className="space-y-1.5">
-          <h2 className="text-sm font-semibold text-white">
+          <h2 className="text-sm font-semibold text-ink">
             Verify your email to activate workspace
           </h2>
-          <p className="text-xs leading-relaxed text-stone-300">
+          <p className="text-xs leading-relaxed text-ink">
             We sent a confirmation link to{" "}
-            <span className="font-mono text-champagne-300">{email}</span>. Open the
+            <span className="font-mono text-ink">{email}</span>. Open the
             link to complete onboarding and access PatchPilot.
           </p>
         </div>
@@ -127,9 +127,9 @@ export function SignupForm({ supabaseConfigured }: SignupFormProps) {
       {formError && (
         <div
           role="alert"
-          className="flex items-start gap-2.5 rounded-lg border border-rose-500/35 bg-rose-500/10 px-3.5 py-2.5 text-xs text-rose-200"
+          className="flex items-start gap-2.5 rounded-lg border border-ink bg-hover px-3.5 py-2.5 text-xs text-ink"
         >
-          <ShieldAlert className="mt-0.5 h-4 w-4 shrink-0 text-rose-400" />
+          <ShieldAlert className="mt-0.5 h-4 w-4 shrink-0 text-ink" />
           <span>{formError}</span>
         </div>
       )}
@@ -138,7 +138,7 @@ export function SignupForm({ supabaseConfigured }: SignupFormProps) {
         <div className="space-y-1.5">
           <Label htmlFor="signup-name">Full name</Label>
           <div className="relative">
-            <User className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-stone-500" />
+            <User className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-muted" />
             <Input
               id="signup-name"
               type="text"
@@ -152,14 +152,14 @@ export function SignupForm({ supabaseConfigured }: SignupFormProps) {
             />
           </div>
           {fieldErrors.fullName && (
-            <p className="text-[11px] text-rose-400">{fieldErrors.fullName}</p>
+            <p className="text-[11px] text-ink">{fieldErrors.fullName}</p>
           )}
         </div>
 
         <div className="space-y-1.5">
           <Label htmlFor="signup-org">Organization / Team name</Label>
           <div className="relative">
-            <Building2 className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-stone-500" />
+            <Building2 className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-muted" />
             <Input
               id="signup-org"
               type="text"
@@ -172,7 +172,7 @@ export function SignupForm({ supabaseConfigured }: SignupFormProps) {
             />
           </div>
           {fieldErrors.organizationName && (
-            <p className="text-[11px] text-rose-400">
+            <p className="text-[11px] text-ink">
               {fieldErrors.organizationName}
             </p>
           )}
@@ -181,7 +181,7 @@ export function SignupForm({ supabaseConfigured }: SignupFormProps) {
         <div className="space-y-1.5">
           <Label htmlFor="signup-email">Work email</Label>
           <div className="relative">
-            <Mail className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-stone-500" />
+            <Mail className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-muted" />
             <Input
               id="signup-email"
               type="email"
@@ -195,7 +195,7 @@ export function SignupForm({ supabaseConfigured }: SignupFormProps) {
             />
           </div>
           {fieldErrors.email && (
-            <p className="text-[11px] text-rose-400">{fieldErrors.email}</p>
+            <p className="text-[11px] text-ink">{fieldErrors.email}</p>
           )}
         </div>
 
@@ -203,7 +203,7 @@ export function SignupForm({ supabaseConfigured }: SignupFormProps) {
           <div className="space-y-1.5">
             <Label htmlFor="signup-password">Password</Label>
             <div className="relative">
-              <Lock className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-stone-500" />
+              <Lock className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-muted" />
               <Input
                 id="signup-password"
                 type="password"
@@ -217,14 +217,14 @@ export function SignupForm({ supabaseConfigured }: SignupFormProps) {
               />
             </div>
             {fieldErrors.password && (
-              <p className="text-[11px] text-rose-400">{fieldErrors.password}</p>
+              <p className="text-[11px] text-ink">{fieldErrors.password}</p>
             )}
           </div>
 
           <div className="space-y-1.5">
             <Label htmlFor="signup-confirm">Confirm password</Label>
             <div className="relative">
-              <Lock className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-stone-500" />
+              <Lock className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-muted" />
               <Input
                 id="signup-confirm"
                 type="password"
@@ -238,14 +238,14 @@ export function SignupForm({ supabaseConfigured }: SignupFormProps) {
               />
             </div>
             {fieldErrors.confirmPassword && (
-              <p className="text-[11px] text-rose-400">
+              <p className="text-[11px] text-ink">
                 {fieldErrors.confirmPassword}
               </p>
             )}
           </div>
         </div>
 
-        <p className="text-[11px] text-stone-500">
+        <p className="text-[11px] text-muted">
           Creates an isolated security organization with you as founding Admin.
         </p>
 
@@ -265,11 +265,11 @@ export function SignupForm({ supabaseConfigured }: SignupFormProps) {
         </Button>
       </form>
 
-      <div className="border-t border-white/[0.08] pt-4 text-center text-xs text-stone-400">
+      <div className="border-t border-line pt-4 text-center text-xs text-muted">
         Already have an account?{" "}
         <Link
           href="/login"
-          className="font-medium text-champagne-300 hover:text-champagne-200 transition-colors"
+          className="font-medium text-ink hover:text-ink transition-colors"
         >
           Sign in
         </Link>

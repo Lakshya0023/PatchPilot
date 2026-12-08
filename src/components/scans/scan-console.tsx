@@ -219,12 +219,12 @@ export function ScanConsole({
     <div className="space-y-6">
       {/* Header */}
       <div className="flex flex-col gap-2">
-        <p className="inline-flex items-center gap-2 text-[11px] font-medium uppercase tracking-[0.22em] text-champagne-200">
+        <p className="inline-flex items-center gap-2 text-[11px] font-medium uppercase tracking-[0.22em] text-ink">
           <Sparkles className="h-3.5 w-3.5" />
           AI Mode
         </p>
         <h1 className="font-display text-gradient text-4xl">AI Vulnerability Scanner</h1>
-        <p className="max-w-2xl text-[13px] leading-relaxed text-stone-400">
+        <p className="max-w-2xl text-[13px] leading-relaxed text-muted">
           Scan a project&apos;s real GitHub repository. Claude reviews the source code
           for exploitable flaws, and every locked dependency is checked against the
           OSV.dev advisory database. New findings go straight into your vulnerability
@@ -235,7 +235,7 @@ export function ScanConsole({
       {/* Configuration banners */}
       {migrationRequired && (
         <Notice tone="danger" icon={AlertTriangle} title="Database update required">
-          Run <code className="font-mono text-champagne-200">supabase/migrations/202612080001_ai_scans.sql</code> in
+          Run <code className="font-mono text-ink">supabase/migrations/202612080001_ai_scans.sql</code> in
           the Supabase SQL Editor to enable scanning, then reload this page.
         </Notice>
       )}
@@ -262,7 +262,7 @@ export function ScanConsole({
         <Card className="lg:col-span-5">
           <CardHeader>
             <CardTitle className="flex items-center gap-2">
-              <Radar className="h-4 w-4 text-champagne-300" />
+              <Radar className="h-4 w-4 text-ink" />
               New scan
             </CardTitle>
             <CardDescription>Choose a project and what to analyse.</CardDescription>
@@ -299,7 +299,7 @@ export function ScanConsole({
 
                 <div className="space-y-1.5">
                   <Label>Source</Label>
-                  <div className="grid grid-cols-2 gap-1 rounded-2xl border border-white/10 bg-white/[0.03] p-1">
+                  <div className="grid grid-cols-2 gap-1 rounded-2xl border border-line bg-surface p-1">
                     {(
                       [
                         { value: "repository", label: "GitHub repository", icon: GitBranch },
@@ -315,8 +315,8 @@ export function ScanConsole({
                         className={cn(
                           "inline-flex items-center justify-center gap-1.5 rounded-xl px-3 py-2 text-xs font-medium transition-all",
                           mode === opt.value
-                            ? "bg-champagne-200/90 text-stone-900 shadow"
-                            : "text-stone-400 hover:bg-white/[0.06] hover:text-stone-200"
+                            ? "bg-primary text-on-primary shadow"
+                            : "text-muted hover:bg-hover hover:text-ink"
                         )}
                       >
                         <opt.icon className="h-3.5 w-3.5" />
@@ -328,14 +328,14 @@ export function ScanConsole({
 
                 {mode === "repository" ? (
                   hasRepo ? (
-                    <div className="flex items-center gap-2 rounded-2xl border border-white/10 bg-white/[0.03] px-3.5 py-3 text-xs text-stone-300">
-                      <GitBranch className="h-4 w-4 shrink-0 text-champagne-300" />
+                    <div className="flex items-center gap-2 rounded-2xl border border-line bg-surface px-3.5 py-3 text-xs text-ink">
+                      <GitBranch className="h-4 w-4 shrink-0 text-ink" />
                       <span className="truncate font-mono">
                         {project?.repository_url?.replace(/^https?:\/\/(www\.)?/, "")}
                       </span>
                     </div>
                   ) : (
-                    <div className="rounded-2xl border border-amber-500/25 bg-amber-500/10 px-3.5 py-3 text-xs leading-relaxed text-amber-200">
+                    <div className="rounded-2xl border border-ink bg-hover px-3.5 py-3 text-xs leading-relaxed text-ink">
                       This project has no GitHub repository URL.{" "}
                       <Link href="/projects" className="font-medium underline underline-offset-2">
                         Add one on the Projects page
@@ -367,7 +367,7 @@ export function ScanConsole({
                         className="min-h-[220px] font-mono text-[12px] leading-relaxed"
                         spellCheck={false}
                       />
-                      <p className="text-right text-[10px] text-stone-500">
+                      <p className="text-right text-[10px] text-muted">
                         {code.length.toLocaleString()} / 200,000 characters
                       </p>
                     </div>
@@ -375,7 +375,7 @@ export function ScanConsole({
                 )}
 
                 <fieldset className="space-y-2">
-                  <legend className="mb-1.5 text-xs font-medium text-stone-300">Scanners</legend>
+                  <legend className="mb-1.5 text-xs font-medium text-ink">Scanners</legend>
                   <ScannerToggle
                     checked={runAi}
                     onChange={setRunAi}
@@ -408,7 +408,7 @@ export function ScanConsole({
                   )}
                 </Button>
                 {runAi && aiConfigured && (
-                  <p className="text-center text-[10px] leading-relaxed text-stone-500">
+                  <p className="text-center text-[10px] leading-relaxed text-muted">
                     {isLocalAi
                       ? "AI review runs locally for free and can take a few minutes on larger repositories."
                       : "AI review sends the selected source files to Anthropic's API and uses API credits."}{" "}
@@ -424,7 +424,7 @@ export function ScanConsole({
         <Card className="lg:col-span-7">
           <CardHeader>
             <CardTitle className="flex items-center gap-2">
-              <FileCode2 className="h-4 w-4 text-champagne-300" />
+              <FileCode2 className="h-4 w-4 text-ink" />
               Scan console
             </CardTitle>
             <CardDescription>Live progress and detected vulnerabilities.</CardDescription>
@@ -432,20 +432,20 @@ export function ScanConsole({
           <CardContent className="space-y-5">
             <div className="glass-well max-h-64 min-h-[140px] overflow-y-auto rounded-2xl p-4 font-mono text-[11.5px] leading-relaxed">
               {log.length === 0 ? (
-                <p className="text-stone-500">Waiting for a scan to start…</p>
+                <p className="text-muted">Waiting for a scan to start…</p>
               ) : (
                 <ul className="space-y-1.5">
                   {log.map((line) => (
                     <li key={line.id} className="flex gap-2.5">
-                      <span className="shrink-0 text-stone-600">
+                      <span className="shrink-0 text-muted">
                         {line.at.toLocaleTimeString([], { hour12: false })}
                       </span>
                       <span
                         className={cn(
-                          line.kind === "progress" && "text-stone-300",
-                          line.kind === "warning" && "text-amber-300",
-                          line.kind === "error" && "text-rose-300",
-                          line.kind === "success" && "text-emerald-300"
+                          line.kind === "progress" && "text-ink",
+                          line.kind === "warning" && "text-ink",
+                          line.kind === "error" && "text-ink",
+                          line.kind === "success" && "text-ink"
                         )}
                       >
                         {line.message}
@@ -453,7 +453,7 @@ export function ScanConsole({
                     </li>
                   ))}
                   {running && (
-                    <li className="flex items-center gap-2 text-champagne-300">
+                    <li className="flex items-center gap-2 text-ink">
                       <Loader2 className="h-3 w-3 animate-spin" />
                       working…
                     </li>
@@ -488,15 +488,15 @@ function Notice({
     <div
       className={cn(
         "flex gap-3 rounded-3xl border px-5 py-4 text-[13px] leading-relaxed backdrop-blur-md",
-        tone === "danger" && "border-rose-500/30 bg-rose-500/10 text-rose-100",
-        tone === "warning" && "border-amber-500/30 bg-amber-500/10 text-amber-100",
-        tone === "info" && "border-white/10 bg-white/[0.04] text-stone-300"
+        tone === "danger" && "border-ink bg-hover text-ink",
+        tone === "warning" && "border-ink bg-hover text-ink",
+        tone === "info" && "border-line bg-surface text-ink"
       )}
     >
       <Icon className="mt-0.5 h-4 w-4 shrink-0" />
       <div>
-        <p className="font-semibold text-white">{title}</p>
-        <p className="mt-0.5 text-stone-300">{children}</p>
+        <p className="font-semibold text-ink">{title}</p>
+        <p className="mt-0.5 text-ink">{children}</p>
       </div>
     </div>
   );
@@ -522,24 +522,24 @@ function ScannerToggle({
       className={cn(
         "flex cursor-pointer gap-3 rounded-2xl border px-3.5 py-3 transition-colors",
         checked
-          ? "border-champagne-300/35 bg-champagne-300/[0.07]"
-          : "border-white/10 bg-white/[0.02] hover:bg-white/[0.04]",
+          ? "border-ink bg-hover"
+          : "border-line bg-surface hover:bg-hover",
         disabled && "cursor-not-allowed opacity-50"
       )}
     >
       <input
         type="checkbox"
-        className="mt-0.5 h-4 w-4 shrink-0 accent-[#e8d5b0]"
+        className="mt-0.5 h-4 w-4 shrink-0 accent-ink"
         checked={checked}
         disabled={disabled}
         onChange={(e) => onChange(e.target.checked)}
       />
       <span>
-        <span className="flex items-center gap-1.5 text-xs font-medium text-white">
-          <Icon className="h-3.5 w-3.5 text-champagne-300" />
+        <span className="flex items-center gap-1.5 text-xs font-medium text-ink">
+          <Icon className="h-3.5 w-3.5 text-ink" />
           {title}
         </span>
-        <span className="mt-0.5 block text-[11px] leading-relaxed text-stone-400">{description}</span>
+        <span className="mt-0.5 block text-[11px] leading-relaxed text-muted">{description}</span>
       </span>
     </label>
   );
@@ -556,29 +556,29 @@ function ScanResultPanel({ result }: { result: ScanResult }) {
     <div className="space-y-4">
       <div className="grid grid-cols-2 gap-2 sm:grid-cols-4">
         {stats.map((s) => (
-          <div key={s.label} className="rounded-2xl border border-white/10 bg-white/[0.03] px-3 py-2.5">
-            <p className="text-[10px] uppercase tracking-wider text-stone-500">{s.label}</p>
-            <p className="mt-0.5 text-xl font-semibold text-white">{s.value.toLocaleString()}</p>
+          <div key={s.label} className="rounded-2xl border border-line bg-surface px-3 py-2.5">
+            <p className="text-[10px] uppercase tracking-wider text-muted">{s.label}</p>
+            <p className="mt-0.5 text-xl font-semibold text-ink">{s.value.toLocaleString()}</p>
           </div>
         ))}
       </div>
 
       {result.summary && (
-        <p className="rounded-2xl border border-champagne-300/20 bg-champagne-300/[0.05] px-4 py-3 text-[12.5px] leading-relaxed text-stone-300">
-          <Bot className="mr-1.5 inline h-3.5 w-3.5 text-champagne-300" />
+        <p className="rounded-2xl border border-line bg-hover px-4 py-3 text-[12.5px] leading-relaxed text-ink">
+          <Bot className="mr-1.5 inline h-3.5 w-3.5 text-ink" />
           {result.summary}
         </p>
       )}
 
       {result.findings.length === 0 ? (
-        <div className="flex items-center gap-2 rounded-2xl border border-emerald-500/25 bg-emerald-500/10 px-4 py-3 text-xs text-emerald-200">
+        <div className="flex items-center gap-2 rounded-2xl border border-ink bg-hover px-4 py-3 text-xs text-ink">
           <CheckCircle2 className="h-4 w-4" />
           {result.findingsTotal > 0
             ? "Everything found is already tracked in your register."
             : "No vulnerabilities detected in the analysed scope."}
         </div>
       ) : (
-        <ul className="divide-y divide-white/[0.06] rounded-2xl border border-white/10">
+        <ul className="divide-y divide-line rounded-2xl border border-line">
           {result.findings.map((f) => {
             const sev = SEVERITY_META[f.severity];
             const src = SOURCE_LABEL[f.source];
@@ -586,14 +586,15 @@ function ScanResultPanel({ result }: { result: ScanResult }) {
               <li key={f.id}>
                 <Link
                   href={`/vulnerabilities?highlight=${f.id}`}
-                  className="flex items-start gap-3 px-4 py-3 transition-colors hover:bg-white/[0.04]"
+                  className="flex items-start gap-3 px-4 py-3 transition-colors hover:bg-hover"
                 >
-                  <span className={cn("mt-0.5 shrink-0 rounded-full px-2 py-0.5 text-[10px] font-semibold", sev.badgeClass)}>
+                  <span className={cn("mt-0.5 inline-flex shrink-0 items-center gap-1 rounded-full px-2 py-0.5 text-[10px] font-semibold", sev.badgeClass)}>
+                    <sev.icon className="h-3 w-3" aria-hidden="true" />
                     {sev.label} {f.cvss_score.toFixed(1)}
                   </span>
                   <span className="min-w-0 flex-1">
-                    <span className="block truncate text-[13px] font-medium text-white">{f.title}</span>
-                    <span className="mt-0.5 flex items-center gap-1.5 truncate font-mono text-[10.5px] text-stone-500">
+                    <span className="block truncate text-[13px] font-medium text-ink">{f.title}</span>
+                    <span className="mt-0.5 flex items-center gap-1.5 truncate font-mono text-[10.5px] text-muted">
                       <src.icon className="h-3 w-3 shrink-0" />
                       {src.label} · {f.affected_component}
                     </span>
@@ -614,18 +615,18 @@ function ScanHistory({ scans }: { scans: ScanWithProject[] }) {
     <Card>
       <CardHeader>
         <CardTitle className="flex items-center gap-2">
-          <History className="h-4 w-4 text-champagne-300" />
+          <History className="h-4 w-4 text-ink" />
           Scan history
         </CardTitle>
         <CardDescription>The 30 most recent scans in this workspace.</CardDescription>
       </CardHeader>
       <CardContent>
         {scans.length === 0 ? (
-          <p className="py-6 text-center text-xs text-stone-500">No scans have been run yet.</p>
+          <p className="py-6 text-center text-xs text-muted">No scans have been run yet.</p>
         ) : (
           <div className="overflow-x-auto">
             <table className="w-full text-left text-xs">
-              <thead className="border-b border-white/[0.08] text-[11px] uppercase tracking-wider text-stone-500">
+              <thead className="border-b border-line text-[11px] uppercase tracking-wider text-muted">
                 <tr>
                   <th className="px-3 py-2.5">Status</th>
                   <th className="px-3 py-2.5">Project</th>
@@ -636,21 +637,21 @@ function ScanHistory({ scans }: { scans: ScanWithProject[] }) {
                   <th className="px-3 py-2.5">Started</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-white/[0.05]">
+              <tbody className="divide-y divide-line">
                 {scans.map((s) => {
                   // A "running" scan older than 10 minutes was interrupted (e.g. server restart).
                   const stale =
                     s.status === "running" && now - new Date(s.started_at).getTime() > 10 * 60_000;
                   const status = stale ? "failed" : s.status;
                   return (
-                    <tr key={s.id} className="text-stone-300" title={s.error_message ?? s.summary ?? undefined}>
+                    <tr key={s.id} className="text-ink" title={s.error_message ?? s.summary ?? undefined}>
                       <td className="px-3 py-2.5">
                         <span
                           className={cn(
                             "inline-flex items-center gap-1 text-[11px] font-medium",
-                            status === "completed" && "text-emerald-300",
-                            status === "running" && "text-champagne-300",
-                            status === "failed" && "text-rose-300"
+                            status === "completed" && "text-ink",
+                            status === "running" && "text-ink",
+                            status === "failed" && "text-ink"
                           )}
                         >
                           {status === "completed" && <CheckCircle2 className="h-3.5 w-3.5" />}
@@ -659,8 +660,8 @@ function ScanHistory({ scans }: { scans: ScanWithProject[] }) {
                           {stale ? "interrupted" : status}
                         </span>
                       </td>
-                      <td className="px-3 py-2.5 font-medium text-white">{s.project?.name ?? "—"}</td>
-                      <td className="max-w-[260px] truncate px-3 py-2.5 font-mono text-[11px] text-stone-400">
+                      <td className="px-3 py-2.5 font-medium text-ink">{s.project?.name ?? "—"}</td>
+                      <td className="max-w-[260px] truncate px-3 py-2.5 font-mono text-[11px] text-muted">
                         {s.target}
                       </td>
                       <td className="px-3 py-2.5 text-right tabular-nums">{s.files_analyzed}</td>
@@ -668,12 +669,12 @@ function ScanHistory({ scans }: { scans: ScanWithProject[] }) {
                       <td className="px-3 py-2.5 text-right tabular-nums">
                         <Link
                           href={`/vulnerabilities?projectId=${s.project_id}`}
-                          className="text-champagne-300 hover:text-champagne-200"
+                          className="text-ink hover:text-ink"
                         >
                           {s.findings_new} / {s.findings_total}
                         </Link>
                       </td>
-                      <td className="px-3 py-2.5 text-stone-500">{formatRelativeTime(s.started_at)}</td>
+                      <td className="px-3 py-2.5 text-muted">{formatRelativeTime(s.started_at)}</td>
                     </tr>
                   );
                 })}

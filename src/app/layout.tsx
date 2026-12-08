@@ -38,18 +38,17 @@ export default function RootLayout({
   return (
     <html
       lang="en"
-      className={`${geistSans.variable} ${geistMono.variable} ${instrumentSerif.variable} dark h-full antialiased`}
+      className={`${geistSans.variable} ${geistMono.variable} ${instrumentSerif.variable} h-full antialiased`}
     >
-      <body className="min-h-full text-stone-100 selection:bg-champagne-300/30 selection:text-white">
+      <body className="min-h-full text-ink selection:bg-ink selection:text-on-primary">
         <LiquidBackground />
         {children}
         <Toaster
-          theme="dark"
+          theme="light"
           position="bottom-right"
-          richColors
           toastOptions={{
             className:
-              "!rounded-2xl !border !border-white/10 !bg-stone-900/75 !text-stone-100 !shadow-[inset_0_1px_0_rgba(255,255,255,0.12),0_20px_50px_-12px_rgba(0,0,0,0.7)] !backdrop-blur-2xl",
+              "!rounded-2xl !border !border-line !bg-canvas !text-ink",
           }}
         />
       </body>

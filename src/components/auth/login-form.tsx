@@ -99,9 +99,9 @@ export function LoginForm({
       {formError && (
         <div
           role="alert"
-          className="flex items-start gap-2.5 rounded-lg border border-rose-500/35 bg-rose-500/10 px-3.5 py-2.5 text-xs text-rose-200"
+          className="flex items-start gap-2.5 rounded-lg border border-ink bg-hover px-3.5 py-2.5 text-xs text-ink"
         >
-          <ShieldAlert className="mt-0.5 h-4 w-4 shrink-0 text-rose-400" />
+          <ShieldAlert className="mt-0.5 h-4 w-4 shrink-0 text-ink" />
           <span>{formError}</span>
         </div>
       )}
@@ -110,7 +110,7 @@ export function LoginForm({
         <div className="space-y-1.5">
           <Label htmlFor="login-email">Work email</Label>
           <div className="relative">
-            <Mail className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-stone-500" />
+            <Mail className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-muted" />
             <Input
               id="login-email"
               type="email"
@@ -124,7 +124,7 @@ export function LoginForm({
             />
           </div>
           {fieldErrors.email && (
-            <p className="text-[11px] text-rose-400">{fieldErrors.email}</p>
+            <p className="text-[11px] text-ink">{fieldErrors.email}</p>
           )}
         </div>
 
@@ -133,13 +133,13 @@ export function LoginForm({
             <Label htmlFor="login-password">Password</Label>
             <Link
               href="/reset-password"
-              className="text-[11px] font-medium text-champagne-300 hover:text-champagne-200 transition-colors"
+              className="text-[11px] font-medium text-ink hover:text-ink transition-colors"
             >
               Forgot password?
             </Link>
           </div>
           <div className="relative">
-            <Lock className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-stone-500" />
+            <Lock className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-muted" />
             <Input
               id="login-password"
               type="password"
@@ -153,7 +153,7 @@ export function LoginForm({
             />
           </div>
           {fieldErrors.password && (
-            <p className="text-[11px] text-rose-400">{fieldErrors.password}</p>
+            <p className="text-[11px] text-ink">{fieldErrors.password}</p>
           )}
         </div>
 
@@ -176,11 +176,11 @@ export function LoginForm({
         </Button>
       </form>
 
-      <div className="border-t border-white/[0.08] pt-4 text-center text-xs text-stone-400">
+      <div className="border-t border-line pt-4 text-center text-xs text-muted">
         New to PatchPilot?{" "}
         <Link
           href="/signup"
-          className="font-medium text-champagne-300 hover:text-champagne-200 transition-colors"
+          className="font-medium text-ink hover:text-ink transition-colors"
         >
           Create a workspace account
         </Link>

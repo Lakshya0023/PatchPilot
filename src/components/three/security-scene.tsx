@@ -127,6 +127,14 @@ function buildScene(
   canvas.style.cssText = "display:block;width:100%;height:100%;";
   mount.appendChild(canvas);
 
+  /* ---------- palette (monochrome; mirrors the --pp-* CSS tokens) ---------- */
+  const INK = 0x0a0a0a; // primary text / threats
+  const GRAY_DARK = 0x404040; // lines, network
+  const GRAY_LIGHT = 0xa3a3a3; // particles
+  const STONE = 0xd4d4d4; // neutral rock
+  const PATCHED = 0xf5f5f5; // safe / patched
+  const WHITE = 0xffffff; // neutral light + fog (page background)
+
   const scene = new THREE.Scene();
   // soft studio reflections so facets and stone catch the light
   const pmrem = track(new THREE.PMREMGenerator(renderer));
@@ -135,7 +143,7 @@ function buildScene(
   room.dispose();
   scene.environment = envTex;
   scene.environmentIntensity = hero ? 0.32 : 0.38;
-  scene.fog = new THREE.FogExp2(0x0a0908, hero ? 0.04 : 0.05);
+  scene.fog = new THREE.FogExp2(WHITE, hero ? 0.04 : 0.05);
 
   const camera = new THREE.PerspectiveCamera(hero ? 38 : 34, 1, 0.1, 140);
   const camBase = hero
@@ -145,11 +153,6 @@ function buildScene(
   camera.position.copy(camBase);
   const lookTarget = new THREE.Vector3(0, hero ? 0.35 : 0, 0);
 
-  /* ---------- palette ---------- */
-  const IVORY = 0xfff3dc;
-  const CHAMPAGNE = 0xf6e7c8;
-  const GOLD = 0xc9a46a;
-  const THREAT = 0xe0342a;
 
   /* ---------- textures ---------- */
   const glowTexture = (stops: [number, string][]) => {
@@ -179,15 +182,15 @@ function buildScene(
   ]);
 
   /* ---------- lights ---------- */
-  scene.add(new THREE.AmbientLight(0xfff4e0, 0.45));
-  const key = new THREE.SpotLight(IVORY, hero ? 220 : 120, 40, Math.PI / 6, 0.65, 1.6);
+  scene.add(new THREE.AmbientLight(WHITE, 0.45));
+  const key = new THREE.SpotLight(WHITE, hero ? 220 : 120, 40, Math.PI / 6, 0.65, 1.6);
   key.position.set(0, hero ? 10 : 7, 2.5);
   key.target.position.set(0, -1, 0);
   scene.add(key, key.target);
-  const rim = new THREE.PointLight(CHAMPAGNE, hero ? 28 : 16, 18, 2);
+  const rim = new THREE.PointLight(WHITE, hero ? 28 : 16, 18, 2);
   rim.position.set(-4, 2.5, -3);
   scene.add(rim);
-  const fill = new THREE.DirectionalLight(0xb8b2aa, 0.5);
+  const fill = new THREE.DirectionalLight(WHITE, 0.5);
   fill.position.set(5, 2, 6);
   scene.add(fill);
 
@@ -234,14 +237,14 @@ function buildScene(
     crystalGeo,
     track(
       new THREE.MeshPhysicalMaterial({
-        color: 0x1c1a17,
+        color: 0x1a1a1a,
         metalness: 0.9,
         roughness: 0.22,
         clearcoat: 1,
         clearcoatRoughness: 0.12,
         flatShading: true,
-        emissive: 0x4a3618,
-        emissiveIntensity: 0.3,
+        emissive: 0x000000,
+        emissiveIntensity: 0,
       })
     )
   );
@@ -251,7 +254,7 @@ function buildScene(
     track(new THREE.EdgesGeometry(crystalGeo)),
     track(
       new THREE.LineBasicMaterial({
-        color: CHAMPAGNE,
+        color: GRAY_DARK,
         transparent: true,
         opacity: 0.6,
       })
@@ -262,25 +265,26 @@ function buildScene(
   // inner heart: small bright octahedron visible through gaps + halo glow
   const heart = new THREE.Mesh(
     track(new THREE.OctahedronGeometry(coreR * 0.32, 0)),
-    track(new THREE.MeshBasicMaterial({ color: IVORY, toneMapped: false }))
+    track(new THREE.MeshBasicMaterial({ color: INK, toneMapped: false }))
   );
   core.add(heart);
 
   const coreGlowMat = track(
     new THREE.SpriteMaterial({
       map: softGlow,
-      color: 0xffe6bd,
+      color: INK,
       transparent: true,
       opacity: 0.75,
-      blending: THREE.AdditiveBlending,
+      blending: THREE.NormalBlending,
       depthWrite: false,
     })
   );
   const coreGlow = new THREE.Sprite(coreGlowMat);
+  coreGlow.visible = false; // no glow halos in the monochrome theme
   coreGlow.scale.setScalar(coreR * 4.2);
   core.add(coreGlow);
 
-  const coreLight = new THREE.PointLight(0xffe2b0, hero ? 9 : 7, 7, 2);
+  const coreLight = new THREE.PointLight(WHITE, hero ? 9 : 7, 7, 2);
   core.add(coreLight);
 
   /* ---------- neural network shell (the "AI") ---------- */
@@ -307,12 +311,12 @@ function buildScene(
       nodeGeo,
       track(
         new THREE.PointsMaterial({
-          color: CHAMPAGNE,
+          color: GRAY_DARK,
           size: hero ? 0.09 : 0.1,
           map: dotTex,
           transparent: true,
           depthWrite: false,
-          blending: THREE.AdditiveBlending,
+          blending: THREE.NormalBlending,
         })
       )
     )
@@ -331,7 +335,7 @@ function buildScene(
       track(new THREE.BufferGeometry().setFromPoints(linePts)),
       track(
         new THREE.LineBasicMaterial({
-          color: CHAMPAGNE,
+          color: GRAY_DARK,
           transparent: true,
           opacity: 0.16,
           depthWrite: false,
@@ -345,9 +349,9 @@ function buildScene(
       track(
         new THREE.SpriteMaterial({
           map: softGlow,
-          color: IVORY,
+          color: INK,
           transparent: true,
-          blending: THREE.AdditiveBlending,
+          blending: THREE.NormalBlending,
           depthWrite: false,
         })
       )
@@ -372,35 +376,17 @@ function buildScene(
   };
   const packetGeo = track(new THREE.BoxGeometry(0.2, 0.05, 0.07));
   const packetMat = track(
-    new THREE.MeshBasicMaterial({ color: 0xe6c48a, toneMapped: false })
+    new THREE.MeshBasicMaterial({ color: INK, toneMapped: false })
   );
   const makeRing = (radius: number, tube: number, packetCount: number): Ring => {
     const group = new THREE.Group();
     group.add(
       new THREE.Mesh(
         track(new THREE.TorusGeometry(radius, tube, 12, 260)),
-        track(new THREE.MeshBasicMaterial({ color: IVORY, toneMapped: false }))
+        track(new THREE.MeshBasicMaterial({ color: INK, toneMapped: false }))
       )
     );
-    for (const [mult, opacity] of [
-      [5, 0.12],
-      [14, 0.045],
-    ] as const) {
-      group.add(
-        new THREE.Mesh(
-          track(new THREE.TorusGeometry(radius, tube * mult, 12, 200)),
-          track(
-            new THREE.MeshBasicMaterial({
-              color: CHAMPAGNE,
-              transparent: true,
-              opacity,
-              blending: THREE.AdditiveBlending,
-              depthWrite: false,
-            })
-          )
-        )
-      );
-    }
+    // (the soft glow halos around each ring were removed in the monochrome theme)
     const packets = Array.from({ length: packetCount }, (_, i) => {
       const mesh = new THREE.Mesh(packetGeo, packetMat);
       group.add(mesh);
@@ -440,7 +426,7 @@ function buildScene(
   if (hero) {
     const stoneMat = track(
       new THREE.MeshStandardMaterial({
-        color: 0x57514a,
+        color: STONE,
         roughness: 0.88,
         metalness: 0.04,
         flatShading: true,
@@ -463,7 +449,7 @@ function buildScene(
     // glowing seam between capstone and body
     const seam = new THREE.Mesh(
       track(new THREE.BoxGeometry(2.42, 0.025, 1.76)),
-      track(new THREE.MeshBasicMaterial({ color: 0xe9cf9f, toneMapped: false }))
+      track(new THREE.MeshBasicMaterial({ color: INK, toneMapped: false }))
     );
     seam.position.y = 0.06;
     world.add(seam);
@@ -487,7 +473,7 @@ function buildScene(
     }
     const traceMat = track(
       new THREE.LineBasicMaterial({
-        color: 0xe6c48a,
+        color: GRAY_DARK,
         transparent: true,
         opacity: 0.55,
         toneMapped: false,
@@ -505,12 +491,12 @@ function buildScene(
         track(new THREE.BufferGeometry().setFromPoints(traceDots)),
         track(
           new THREE.PointsMaterial({
-            color: IVORY,
+            color: INK,
             size: 0.1,
             map: dotTex,
             transparent: true,
             depthWrite: false,
-            blending: THREE.AdditiveBlending,
+            blending: THREE.NormalBlending,
           })
         )
       )
@@ -521,10 +507,10 @@ function buildScene(
       new THREE.ShaderMaterial({
         transparent: true,
         depthWrite: false,
-        blending: THREE.AdditiveBlending,
+        blending: THREE.NormalBlending,
         side: THREE.DoubleSide,
         uniforms: {
-          uColor: { value: new THREE.Color(0xfff0d4) },
+          uColor: { value: new THREE.Color(INK) },
           uOpacity: { value: 0.16 },
         },
         vertexShader: /* glsl */ `
@@ -558,6 +544,7 @@ function buildScene(
       beamMat
     );
     beam.position.y = 5.0;
+    beam.visible = false; // light beam removed in the monochrome theme
     world.add(beam);
   }
 
@@ -571,7 +558,7 @@ function buildScene(
   ];
   const shardStone = track(
     new THREE.MeshStandardMaterial({
-      color: 0x47423d,
+      color: STONE,
       roughness: 0.88,
       metalness: 0.08,
       flatShading: true,
@@ -579,22 +566,18 @@ function buildScene(
   );
   const shardThreat = track(
     new THREE.MeshStandardMaterial({
-      color: 0x2a1210,
+      color: INK,
       roughness: 0.6,
       metalness: 0.1,
       flatShading: true,
-      emissive: THREAT,
-      emissiveIntensity: 0.85,
     })
   );
   const shardPatched = track(
     new THREE.MeshStandardMaterial({
-      color: 0x3a3020,
+      color: PATCHED,
       roughness: 0.5,
       metalness: 0.3,
       flatShading: true,
-      emissive: GOLD,
-      emissiveIntensity: 1.2,
     })
   );
 
@@ -622,14 +605,15 @@ function buildScene(
     const glowMat = track(
       new THREE.SpriteMaterial({
         map: softGlow,
-        color: THREAT,
+        color: INK,
         transparent: true,
         opacity: 0,
-        blending: THREE.AdditiveBlending,
+        blending: THREE.NormalBlending,
         depthWrite: false,
       })
     );
     const glow = new THREE.Sprite(glowMat);
+    glow.visible = false; // shard glow halos removed in the monochrome theme
     glow.scale.setScalar(size * 7);
     glow.position.copy(mesh.position);
     world.add(glow);
@@ -659,7 +643,7 @@ function buildScene(
     s.timer = 0;
     s.mesh.material =
       state === "threat" ? shardThreat : state === "patched" ? shardPatched : shardStone;
-    s.glowMat.color.setHex(state === "patched" ? 0xffd99a : THREAT);
+    s.glowMat.color.setHex(state === "patched" ? GRAY_LIGHT : INK);
   };
   const targetThreats = hero ? 11 : 6;
   // seed initial vulnerabilities among the larger, nearer shards
@@ -677,7 +661,7 @@ function buildScene(
       track(new THREE.TorusGeometry(scanR, 0.012, 8, 240)),
       track(
         new THREE.MeshBasicMaterial({
-          color: 0xffe9c2,
+          color: INK,
           transparent: true,
           opacity: 0.85,
           toneMapped: false,
@@ -688,13 +672,13 @@ function buildScene(
   const scanDiscMat = track(
     new THREE.MeshBasicMaterial({
       map: glowTexture([
-        [0, "rgba(255,240,210,0)"],
-        [0.7, "rgba(255,240,210,0.03)"],
-        [0.97, "rgba(255,240,210,0.22)"],
-        [1, "rgba(255,240,210,0)"],
+        [0, "rgba(10,10,10,0)"],
+        [0.7, "rgba(10,10,10,0.02)"],
+        [0.97, "rgba(10,10,10,0.1)"],
+        [1, "rgba(10,10,10,0)"],
       ]),
       transparent: true,
-      blending: THREE.AdditiveBlending,
+      blending: THREE.NormalBlending,
       depthWrite: false,
       side: THREE.DoubleSide,
     })
@@ -704,6 +688,7 @@ function buildScene(
     scanDiscMat
   );
   scanDisc.rotation.x = -Math.PI / 2;
+  scanDisc.visible = false; // translucent scan plane removed; the thin ring remains
   scan.add(scanDisc);
   scan.children[0].rotation.x = Math.PI / 2;
   world.add(scan);
@@ -728,7 +713,7 @@ function buildScene(
     starGeo,
     track(
       new THREE.PointsMaterial({
-        color: 0xfff6e6,
+        color: GRAY_LIGHT,
         size: hero ? 0.16 : 0.12,
         map: dotTex,
         transparent: true,

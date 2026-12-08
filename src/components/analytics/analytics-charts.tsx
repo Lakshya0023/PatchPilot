@@ -31,13 +31,13 @@ interface AnalyticsChartsProps {
 }
 
 const TOOLTIP_STYLE = {
-  backgroundColor: "rgba(15,23,42,0.72)",
-  border: "1px solid rgba(255,255,255,0.12)",
+  backgroundColor: "var(--pp-canvas)",
+  border: "1px solid var(--pp-line)",
   borderRadius: "14px",
-  boxShadow: "inset 0 1px 0 rgba(255,255,255,0.12), 0 16px 40px -10px rgba(0,0,0,0.7)",
+  boxShadow: "var(--pp-shadow-overlay)",
   padding: "8px 12px",
   fontSize: "12px",
-  color: "#f5f1ea",
+  color: "var(--pp-ink)",
 };
 
 const emptySubscribe = () => () => {};
@@ -50,8 +50,8 @@ export function AnalyticsCharts({ metrics }: AnalyticsChartsProps) {
   );
 
   const openVsResolved = [
-    { name: "Open Backlog", count: metrics.openVulnerabilities, fill: "#f43f5e" },
-    { name: "Resolved", count: metrics.resolvedVulnerabilities, fill: "#10b981" },
+    { name: "Open Backlog", count: metrics.openVulnerabilities, fill: "var(--pp-chart-critical)" },
+    { name: "Resolved", count: metrics.resolvedVulnerabilities, fill: "var(--pp-chart-info)" },
   ];
 
   const nonZeroSeverities = metrics.severityDistribution.filter(
@@ -74,7 +74,7 @@ export function AnalyticsCharts({ metrics }: AnalyticsChartsProps) {
               {!mounted ? (
                 <Skeleton className="h-full w-full" />
               ) : nonZeroSeverities.length === 0 ? (
-                <div className="flex h-full items-center justify-center text-xs text-stone-500">
+                <div className="flex h-full items-center justify-center text-xs text-muted">
                   No vulnerability data available yet.
                 </div>
               ) : (
@@ -102,16 +102,15 @@ export function AnalyticsCharts({ metrics }: AnalyticsChartsProps) {
                 </ResponsiveContainer>
               )}
             </div>
-            <div className="mt-2 grid grid-cols-5 gap-2 border-t border-white/[0.08] pt-3 text-center">
+            <div className="mt-2 grid grid-cols-5 gap-2 border-t border-line pt-3 text-center">
               {metrics.severityDistribution.map((item) => (
                 <div key={item.severity}>
                   <p
-                    className="font-mono text-sm font-semibold"
-                    style={{ color: SEVERITY_META[item.severity].color }}
+                    className="font-mono text-sm font-semibold text-ink"
                   >
                     {item.count}
                   </p>
-                  <p className="text-[10px] text-stone-400">{item.label}</p>
+                  <p className="text-[10px] text-muted">{item.label}</p>
                 </div>
               ))}
             </div>
@@ -133,7 +132,7 @@ export function AnalyticsCharts({ metrics }: AnalyticsChartsProps) {
                   key={item.name}
                   className="rounded-2xl glass-well p-4"
                 >
-                  <span className="text-xs text-stone-400">{item.name}</span>
+                  <span className="text-xs text-muted">{item.name}</span>
                   <div
                     className="mt-1 font-mono text-2xl font-semibold"
                     style={{ color: item.fill }}
@@ -155,28 +154,28 @@ export function AnalyticsCharts({ metrics }: AnalyticsChartsProps) {
                   >
                     <CartesianGrid
                       strokeDasharray="3 3"
-                      stroke="rgba(168,162,158,0.1)"
+                      stroke="var(--pp-line)"
                     />
                     <XAxis
                       dataKey="status"
-                      tick={{ fill: "#a8a29e", fontSize: 11 }}
+                      tick={{ fill: "var(--pp-muted)", fontSize: 11 }}
                       tickLine={false}
                       axisLine={false}
                     />
                     <YAxis
                       allowDecimals={false}
-                      tick={{ fill: "#a8a29e", fontSize: 11 }}
+                      tick={{ fill: "var(--pp-muted)", fontSize: 11 }}
                       tickLine={false}
                       axisLine={false}
                     />
                     <Tooltip
-                      cursor={{ fill: "rgba(168,162,158,0.06)" }}
+                      cursor={{ fill: "var(--pp-hover)" }}
                       contentStyle={TOOLTIP_STYLE}
                     />
                     <Bar
                       dataKey="count"
                       name="Findings"
-                      fill="#d4ae72"
+                      fill="var(--pp-ink)"
                       radius={[6, 6, 0, 0]}
                     />
                   </BarChart>
@@ -208,17 +207,17 @@ export function AnalyticsCharts({ metrics }: AnalyticsChartsProps) {
                   >
                     <CartesianGrid
                       strokeDasharray="3 3"
-                      stroke="rgba(168,162,158,0.1)"
+                      stroke="var(--pp-line)"
                     />
                     <XAxis
                       dataKey="date"
-                      tick={{ fill: "#a8a29e", fontSize: 11 }}
+                      tick={{ fill: "var(--pp-muted)", fontSize: 11 }}
                       tickLine={false}
                       axisLine={false}
                     />
                     <YAxis
                       allowDecimals={false}
-                      tick={{ fill: "#a8a29e", fontSize: 11 }}
+                      tick={{ fill: "var(--pp-muted)", fontSize: 11 }}
                       tickLine={false}
                       axisLine={false}
                     />
@@ -227,16 +226,16 @@ export function AnalyticsCharts({ metrics }: AnalyticsChartsProps) {
                       type="monotone"
                       dataKey="discovered"
                       name="Discovered"
-                      stroke="#f43f5e"
-                      fill="#f43f5e"
+                      stroke="var(--pp-chart-critical)"
+                      fill="var(--pp-chart-critical)"
                       fillOpacity={0.18}
                     />
                     <Area
                       type="monotone"
                       dataKey="resolved"
                       name="Resolved"
-                      stroke="#10b981"
-                      fill="#10b981"
+                      stroke="var(--pp-chart-info)"
+                      fill="var(--pp-chart-info)"
                       fillOpacity={0.18}
                     />
                   </AreaChart>
@@ -259,7 +258,7 @@ export function AnalyticsCharts({ metrics }: AnalyticsChartsProps) {
               {!mounted ? (
                 <Skeleton className="h-full w-full" />
               ) : metrics.projectRiskOverview.length === 0 ? (
-                <div className="flex h-full items-center justify-center text-xs text-stone-500">
+                <div className="flex h-full items-center justify-center text-xs text-muted">
                   No projects available yet.
                 </div>
               ) : (
@@ -270,52 +269,52 @@ export function AnalyticsCharts({ metrics }: AnalyticsChartsProps) {
                   >
                     <CartesianGrid
                       strokeDasharray="3 3"
-                      stroke="rgba(168,162,158,0.1)"
+                      stroke="var(--pp-line)"
                     />
                     <XAxis
                       dataKey="projectName"
-                      tick={{ fill: "#a8a29e", fontSize: 10 }}
+                      tick={{ fill: "var(--pp-muted)", fontSize: 10 }}
                       tickLine={false}
                       axisLine={false}
                     />
                     <YAxis
                       allowDecimals={false}
-                      tick={{ fill: "#a8a29e", fontSize: 11 }}
+                      tick={{ fill: "var(--pp-muted)", fontSize: 11 }}
                       tickLine={false}
                       axisLine={false}
                     />
                     <Tooltip
-                      cursor={{ fill: "rgba(168,162,158,0.06)" }}
+                      cursor={{ fill: "var(--pp-hover)" }}
                       contentStyle={TOOLTIP_STYLE}
                     />
                     <Bar
                       dataKey="critical"
                       stackId="risk"
                       name="Critical"
-                      fill="#f43f5e"
+                      fill="var(--pp-chart-critical)"
                     />
                     <Bar
                       dataKey="high"
                       stackId="risk"
                       name="High"
-                      fill="#f97316"
+                      fill="var(--pp-chart-high)"
                     />
                     <Bar
                       dataKey="medium"
                       stackId="risk"
                       name="Medium"
-                      fill="#f59e0b"
+                      fill="var(--pp-chart-medium)"
                     />
                     <Bar
                       dataKey="low"
                       stackId="risk"
                       name="Low"
-                      fill="#38bdf8"
+                      fill="var(--pp-chart-low)"
                     />
                     <Bar
                       dataKey="resolved"
                       name="Resolved"
-                      fill="#10b981"
+                      fill="var(--pp-chart-info)"
                       radius={[4, 4, 0, 0]}
                     />
                   </BarChart>

@@ -63,12 +63,12 @@ export default async function DashboardPage() {
       <section className="glass glass-rim relative overflow-hidden rounded-[32px]">
         <div
           aria-hidden="true"
-          className="pointer-events-none absolute -top-24 right-[12%] h-72 w-72 rounded-full bg-champagne-300/15 blur-3xl"
+          className="pointer-events-none absolute -top-24 right-[12%] h-72 w-72 rounded-full bg-transparent blur-3xl"
         />
         <div className="relative grid grid-cols-1 items-center lg:grid-cols-[1fr_minmax(320px,440px)]">
           <div className="p-7 sm:p-9">
-            <p className="mb-4 inline-flex items-center gap-2.5 text-[11px] font-medium uppercase tracking-[0.22em] text-champagne-200">
-              <span className="h-1.5 w-1.5 animate-pulse rounded-full bg-champagne-300 shadow-[0_0_8px_rgba(246,231,200,0.9)]" />
+            <p className="mb-4 inline-flex items-center gap-2.5 text-[11px] font-medium uppercase tracking-[0.22em] text-ink">
+              <span className="h-1.5 w-1.5 animate-pulse rounded-full bg-primary" />
               Security Command Center
             </p>
             <h1 className="font-display text-gradient text-4xl leading-[1.02] sm:text-6xl">
@@ -77,10 +77,10 @@ export default async function DashboardPage() {
                 {auth.profile.full_name.split(" ")[0] || "there"}
               </em>
             </h1>
-            <p className="mt-4 max-w-lg text-[13px] leading-relaxed text-stone-400">
+            <p className="mt-4 max-w-lg text-[13px] leading-relaxed text-muted">
               Live vulnerability posture, remediation velocity, and SDLC audit
               events for{" "}
-              <span className="font-medium text-stone-200">
+              <span className="font-medium text-ink">
                 {auth.activeOrganization.name}
               </span>
               .
@@ -171,7 +171,7 @@ export default async function DashboardPage() {
                 }
               />
             ) : (
-              <div className="divide-y divide-white/[0.06]">
+              <div className="divide-y divide-line">
                 {recentProjects.map((project) => {
                   const statusMeta = PROJECT_STATUS_META[project.status];
                   const envMeta = ENVIRONMENT_META[project.environment];
@@ -179,11 +179,11 @@ export default async function DashboardPage() {
                     <Link
                       key={project.id}
                       href={`/vulnerabilities?projectId=${project.id}`}
-                      className="flex flex-col gap-2 py-3.5 transition-all duration-300 hover:bg-white/[0.05] hover:translate-x-1 rounded-2xl px-3 -mx-3 sm:flex-row sm:items-center sm:justify-between"
+                      className="flex flex-col gap-2 py-3.5 transition-all duration-300 hover:bg-hover hover:translate-x-1 rounded-2xl px-3 -mx-3 sm:flex-row sm:items-center sm:justify-between"
                     >
                       <div className="min-w-0 space-y-1">
                         <div className="flex flex-wrap items-center gap-2">
-                          <span className="truncate text-sm font-medium text-stone-100">
+                          <span className="truncate text-sm font-medium text-ink">
                             {project.name}
                           </span>
                           <span
@@ -203,20 +203,20 @@ export default async function DashboardPage() {
                             {statusMeta.label}
                           </span>
                         </div>
-                        <p className="truncate text-xs text-stone-400">
+                        <p className="truncate text-xs text-muted">
                           {project.description || "No project description"}
                         </p>
                       </div>
                       <div className="flex shrink-0 items-center gap-3 font-mono text-xs">
                         {project.vulnerability_counts.critical > 0 && (
-                          <span className="rounded-full bg-rose-500/15 border border-rose-500/30 px-2 py-0.5 text-rose-300 shadow-[0_0_12px_rgba(244,63,94,0.25)]">
+                          <span className="rounded-full bg-hover border border-ink px-2 py-0.5 text-ink">
                             {project.vulnerability_counts.critical} CRIT
                           </span>
                         )}
-                        <span className="text-stone-300">
+                        <span className="text-ink">
                           {project.vulnerability_counts.open} open
                         </span>
-                        <span className="text-emerald-400">
+                        <span className="text-ink">
                           {project.vulnerability_counts.resolved} fixed
                         </span>
                       </div>
@@ -249,11 +249,11 @@ export default async function DashboardPage() {
           <CardContent>
             {!canSeeAuditLogs ? (
               <div className="rounded-2xl glass-well p-6 text-center space-y-2">
-                <Lock className="mx-auto h-6 w-6 text-stone-500" />
-                <p className="text-xs font-medium text-stone-200">
+                <Lock className="mx-auto h-6 w-6 text-muted" />
+                <p className="text-xs font-medium text-ink">
                   Audit Logs Restricted by RBAC
                 </p>
-                <p className="text-[11px] leading-relaxed text-stone-400">
+                <p className="text-[11px] leading-relaxed text-muted">
                   Under least-privilege access control, organization audit logs
                   are accessible only to Admins and Security Analysts.
                 </p>
@@ -269,21 +269,21 @@ export default async function DashboardPage() {
                 {recentAuditLogs.map((log) => (
                   <div
                     key={log.id}
-                    className="flex items-start gap-3 rounded-2xl glass-well p-3 transition-colors hover:bg-white/[0.05]"
+                    className="flex items-start gap-3 rounded-2xl glass-well p-3 transition-colors hover:bg-hover"
                   >
-                    <div className="chip-3d mt-0.5 flex h-8 w-8 shrink-0 items-center justify-center rounded-xl text-champagne-300">
+                    <div className="chip-3d mt-0.5 flex h-8 w-8 shrink-0 items-center justify-center rounded-xl text-ink">
                       <Activity className="h-3.5 w-3.5" />
                     </div>
                     <div className="min-w-0 flex-1">
                       <div className="flex items-center justify-between gap-2">
-                        <span className="truncate font-mono text-xs font-medium text-stone-100">
+                        <span className="truncate font-mono text-xs font-medium text-ink">
                           {log.action}
                         </span>
-                        <span className="shrink-0 text-[10px] text-stone-500">
+                        <span className="shrink-0 text-[10px] text-muted">
                           {formatRelativeTime(log.created_at)}
                         </span>
                       </div>
-                      <p className="mt-0.5 truncate text-[11px] text-stone-400">
+                      <p className="mt-0.5 truncate text-[11px] text-muted">
                         {log.actor_email ?? "system"} •{" "}
                         <span className="capitalize">{log.resource_type}</span>
                       </p>

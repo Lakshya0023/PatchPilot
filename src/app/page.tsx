@@ -27,42 +27,36 @@ export const dynamic = "force-dynamic";
 const CAPABILITIES = [
   {
     icon: ShieldAlert,
-    glow: "rgba(232,213,176,0.4)",
     title: "Vulnerability Lifecycle & CVSS Triage",
     description:
       "Track Critical through Informational findings with CVSS v3.1 scoring bands, CWE classification, component attribution, and remediation notes.",
   },
   {
     icon: FolderGit2,
-    glow: "rgba(232,213,176,0.4)",
     title: "SDLC Project Posture",
     description:
       "Monitor production, staging, and internal applications with live open/resolved risk counts and assigned engineering owners.",
   },
   {
     icon: BarChart3,
-    glow: "rgba(232,213,176,0.4)",
     title: "Live Database Risk Analytics",
     description:
       "Visualize severity distributions, discovery vs. resolution velocity, and project-level risk concentration directly from PostgreSQL.",
   },
   {
     icon: Lock,
-    glow: "rgba(232,213,176,0.4)",
     title: "Tenant-Isolated RLS & RBAC",
     description:
       "Admin, Security Analyst, and Developer permissions enforced both in Next.js server handlers and Supabase PostgreSQL Row Level Security.",
   },
   {
     icon: ScrollText,
-    glow: "rgba(232,213,176,0.4)",
     title: "Immutable Security Audit Trail",
     description:
       "Database triggers capture every project, finding, authentication, and membership event in an append-only audit log.",
   },
   {
     icon: Users,
-    glow: "rgba(232,213,176,0.4)",
     title: "Team & Organization Isolation",
     description:
       "Scoped multi-tenant workspaces with role management, anti-self-escalation guards, and high-severity assignment notifications.",
@@ -106,22 +100,22 @@ export default async function HomePage() {
     : "Provision your security workspace";
 
   return (
-    <div className="relative text-stone-100">
+    <div className="relative text-ink">
       {/* ================================================================ */}
       {/* HERO — full-screen 3D scene                                      */}
       {/* ================================================================ */}
       <section className="relative min-h-[100svh] overflow-hidden">
         <SecurityScene variant="hero" className="absolute inset-0" />
         {/* vignettes keep text legible over the scene */}
-        <div className="pointer-events-none absolute inset-0 bg-[radial-gradient(ellipse_75%_65%_at_50%_45%,transparent_45%,rgba(7,6,6,0.7)_100%)]" />
-        <div className="pointer-events-none absolute inset-x-0 bottom-0 h-56 bg-gradient-to-t from-[#0a0908] via-[#0a0908]/70 to-transparent" />
+        <div className="pointer-events-none absolute inset-0 bg-transparent" />
+        <div className="pointer-events-none absolute inset-x-0 bottom-0 h-56 bg-gradient-to-t from-canvas via-canvas/70 to-transparent" />
 
         {/* segmented glass navigation */}
         <header className="relative z-20 px-4 pt-5">
           <div className="glass glass-rim relative mx-auto flex h-14 w-fit max-w-full items-stretch overflow-hidden rounded-2xl">
             <Link
               href="/"
-              className="flex items-center border-r border-white/[0.08] px-4 transition-colors hover:bg-white/[0.04]"
+              className="flex items-center border-r border-line px-4 transition-colors hover:bg-hover"
             >
               <BrandLogo size="sm" />
             </Link>
@@ -130,13 +124,13 @@ export default async function HomePage() {
                 <a
                   key={link.href}
                   href={link.href}
-                  className="rounded-full px-3.5 py-1.5 text-[13px] text-stone-300 transition-colors hover:bg-white/[0.06] hover:text-white"
+                  className="rounded-full px-3.5 py-1.5 text-[13px] text-ink transition-colors hover:bg-hover hover:text-ink"
                 >
                   {link.label}
                 </a>
               ))}
             </nav>
-            <div className="flex items-center gap-1.5 border-l border-white/[0.08] px-2.5">
+            <div className="flex items-center gap-1.5 border-l border-line px-2.5">
               {auth ? (
                 <Button asChild size="sm">
                   <Link href="/dashboard">
@@ -161,8 +155,8 @@ export default async function HomePage() {
         <div className="relative z-10 mx-auto flex min-h-[calc(100svh-4.75rem)] max-w-[1440px] flex-col justify-between gap-10 px-5 pb-8 pt-10 sm:px-8 lg:flex-row lg:items-center lg:pb-28 lg:pt-0">
           {/* headline */}
           <div className="animate-fade-up lg:max-w-[36rem]">
-            <p className="mb-6 inline-flex items-center gap-2.5 text-[11px] font-medium uppercase tracking-[0.24em] text-champagne-200">
-              <span className="h-1.5 w-1.5 animate-pulse rounded-full bg-champagne-300 shadow-[0_0_10px_rgba(246,231,200,0.9)]" />
+            <p className="mb-6 inline-flex items-center gap-2.5 text-[11px] font-medium uppercase tracking-[0.24em] text-ink">
+              <span className="h-1.5 w-1.5 animate-pulse rounded-full bg-primary" />
               Vulnerability intelligence
             </p>
             <h1 className="font-display text-[3.4rem] leading-[0.92] sm:text-7xl lg:text-[5.6rem]">
@@ -176,14 +170,14 @@ export default async function HomePage() {
           <div className="animate-fade-up flex items-start gap-5 [animation-delay:0.25s] lg:max-w-[26rem]">
             <SpinBadge />
             <div className="flex-1">
-              <p className="text-[15px] leading-relaxed text-stone-300">
+              <p className="text-[15px] leading-relaxed text-ink">
                 Track, triage and patch vulnerabilities across every project.
                 CVSS-guided severity, tenant-isolated data and an immutable
                 audit trail — your team stays in control.
               </p>
               <Link
                 href={primaryHref}
-                className="group mt-7 flex items-center justify-between gap-4 border-b border-champagne-200/30 pb-3 text-[15px] text-white transition-colors hover:border-champagne-200"
+                className="group mt-7 flex items-center justify-between gap-4 border-b border-ink pb-3 text-[15px] text-ink transition-colors hover:border-ink"
               >
                 {primaryLabel}
                 <ArrowRight className="h-4 w-4 transition-transform duration-300 group-hover:translate-x-1.5" />
@@ -191,13 +185,13 @@ export default async function HomePage() {
               {!auth && (
                 <Link
                   href="/login"
-                  className="mt-3 inline-block text-[13px] text-stone-400 transition-colors hover:text-champagne-200"
+                  className="mt-3 inline-block text-[13px] text-muted transition-colors hover:text-ink"
                 >
                   Already have a workspace? Sign in
                 </Link>
               )}
               {!configured && (
-                <p className="mt-5 rounded-2xl border border-amber-400/20 bg-amber-400/[0.07] px-4 py-2.5 text-xs text-amber-200/90">
+                <p className="mt-5 rounded-2xl border border-ink bg-hover px-4 py-2.5 text-xs text-ink">
                   Set NEXT_PUBLIC_SUPABASE_URL and NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY in .env.local to enable live auth &amp; database persistence.
                 </p>
               )}
@@ -208,14 +202,14 @@ export default async function HomePage() {
         {/* bottom tagline */}
         <div className="absolute inset-x-0 bottom-7 z-10 hidden flex-col items-center gap-3 px-6 text-center lg:flex">
           <Sparkle />
-          <p className="max-w-3xl text-[12px] uppercase leading-relaxed tracking-[0.24em] text-stone-300">
+          <p className="max-w-3xl text-[12px] uppercase leading-relaxed tracking-[0.24em] text-ink">
             Detect. Triage. Remediate. — Every finding tracked from discovery to
             verified fix.
           </p>
           <a
             href="#platform"
             aria-label="Scroll to platform overview"
-            className="mt-1 flex h-9 w-9 items-center justify-center rounded-full border border-white/10 text-stone-400 transition-colors hover:border-champagne-200/50 hover:text-champagne-200"
+            className="mt-1 flex h-9 w-9 items-center justify-center rounded-full border border-line text-muted transition-colors hover:border-ink hover:text-ink"
           >
             <ArrowDown className="h-4 w-4 animate-bounce" />
           </a>
@@ -232,7 +226,7 @@ export default async function HomePage() {
               <span className="text-gradient">Everything your security team needs,</span>{" "}
               <em className="text-gradient-accent">in one calm place.</em>
             </h2>
-            <p className="max-w-sm text-sm leading-relaxed text-stone-400">
+            <p className="max-w-sm text-sm leading-relaxed text-muted">
               Purpose-built for security analysts and the engineers who ship
               the fixes — fast to scan, impossible to lose track of.
             </p>
@@ -241,21 +235,20 @@ export default async function HomePage() {
             {CAPABILITIES.map((cap, i) => (
               <TiltCard
                 key={cap.title}
-                glow={cap.glow}
                 className="glass glass-rim group overflow-hidden rounded-3xl p-7"
               >
                 <div className="mb-8 flex items-start justify-between">
-                  <div className="chip-3d flex h-12 w-12 items-center justify-center rounded-2xl text-champagne-200">
+                  <div className="chip-3d flex h-12 w-12 items-center justify-center rounded-2xl text-ink">
                     <cap.icon className="h-5 w-5" />
                   </div>
-                  <span className="font-display text-2xl text-stone-600 transition-colors group-hover:text-champagne-300">
+                  <span className="font-display text-2xl text-muted transition-colors group-hover:text-ink">
                     {String(i + 1).padStart(2, "0")}
                   </span>
                 </div>
-                <h3 className="text-[16px] font-semibold text-white">
+                <h3 className="text-[16px] font-semibold text-ink">
                   {cap.title}
                 </h3>
-                <p className="mt-2.5 text-[13px] leading-relaxed text-stone-400">
+                <p className="mt-2.5 text-[13px] leading-relaxed text-muted">
                   {cap.description}
                 </p>
               </TiltCard>
@@ -268,7 +261,7 @@ export default async function HomePage() {
         {/* ================================================================ */}
         <section id="how" className="scroll-mt-10 pt-32">
           <div className="mb-14 text-center">
-            <p className="mb-4 inline-flex items-center gap-2 text-[11px] font-medium uppercase tracking-[0.24em] text-champagne-200">
+            <p className="mb-4 inline-flex items-center gap-2 text-[11px] font-medium uppercase tracking-[0.24em] text-ink">
               <Workflow className="h-3.5 w-3.5" />
               How it works
             </p>
@@ -279,22 +272,22 @@ export default async function HomePage() {
           </div>
           <div className="relative grid grid-cols-1 gap-5 md:grid-cols-3">
             {/* connecting light line */}
-            <div className="pointer-events-none absolute left-[16%] right-[16%] top-[3.25rem] hidden h-px bg-gradient-to-r from-transparent via-champagne-200/40 to-transparent md:block" />
+            <div className="pointer-events-none absolute left-[16%] right-[16%] top-[3.25rem] hidden h-px bg-line md:block" />
             {STEPS.map((step) => (
               <div
                 key={step.n}
                 className="glass glass-rim relative rounded-3xl p-7 text-center transition-transform duration-500 ease-[cubic-bezier(0.22,1.2,0.36,1)] hover:-translate-y-1.5"
               >
-                <div className="chip-3d mx-auto flex h-14 w-14 items-center justify-center rounded-full bg-[#0a0908] text-champagne-200">
+                <div className="chip-3d mx-auto flex h-14 w-14 items-center justify-center rounded-full bg-canvas text-ink">
                   <step.icon className="h-6 w-6" />
                 </div>
-                <p className="font-display mt-5 text-lg text-champagne-300">
+                <p className="font-display mt-5 text-lg text-ink">
                   {step.n}
                 </p>
-                <h3 className="font-display mt-1 text-3xl text-white">
+                <h3 className="font-display mt-1 text-3xl text-ink">
                   {step.title}
                 </h3>
-                <p className="mx-auto mt-3 max-w-xs text-[13px] leading-relaxed text-stone-400">
+                <p className="mx-auto mt-3 max-w-xs text-[13px] leading-relaxed text-muted">
                   {step.body}
                 </p>
               </div>
@@ -311,11 +304,11 @@ export default async function HomePage() {
         >
           <div
             aria-hidden="true"
-            className="pointer-events-none absolute -right-24 -top-32 h-80 w-80 rounded-full bg-champagne-300/15 blur-3xl"
+            className="pointer-events-none absolute -right-24 -top-32 h-80 w-80 rounded-full bg-transparent blur-3xl"
           />
           <div
             aria-hidden="true"
-            className="pointer-events-none absolute -bottom-32 -left-24 h-80 w-80 rounded-full bg-stone-500/15 blur-3xl"
+            className="pointer-events-none absolute -bottom-32 -left-24 h-80 w-80 rounded-full bg-transparent blur-3xl"
           />
           <div className="relative flex flex-col items-start justify-between gap-10 md:flex-row md:items-center">
             <div className="max-w-xl space-y-4">
@@ -323,14 +316,14 @@ export default async function HomePage() {
                 <span className="text-gradient">Built with</span>{" "}
                 <em className="text-gradient-accent">defense in depth.</em>
               </h2>
-              <p className="text-sm leading-relaxed text-stone-400">
+              <p className="text-sm leading-relaxed text-muted">
                 No hardcoded demo metrics, no client-trusted role headers, and
                 zero exposed service-role keys. Every request is authenticated
                 via Supabase SSR cookies and enforced by PostgreSQL RLS.
               </p>
               <Link
                 href={primaryHref}
-                className="group inline-flex items-center gap-2 border-b border-champagne-200/30 pb-1 text-sm text-white transition-colors hover:border-champagne-200"
+                className="group inline-flex items-center gap-2 border-b border-ink pb-1 text-sm text-ink transition-colors hover:border-ink"
               >
                 {auth ? "Go to your dashboard" : "Create a workspace"}
                 <ArrowUpRight className="h-4 w-4 transition-transform duration-300 group-hover:-translate-y-0.5 group-hover:translate-x-0.5" />
@@ -347,9 +340,9 @@ export default async function HomePage() {
               ].map((tag) => (
                 <span
                   key={tag}
-                  className="inline-flex items-center gap-1.5 rounded-full border border-white/10 bg-white/[0.05] px-3.5 py-1.5 text-xs text-stone-200 shadow-[inset_0_1px_0_rgba(255,248,235,0.1)]"
+                  className="inline-flex items-center gap-1.5 rounded-full border border-line bg-hover px-3.5 py-1.5 text-xs text-ink"
                 >
-                  <CheckCircle2 className="h-3.5 w-3.5 text-champagne-300" />
+                  <CheckCircle2 className="h-3.5 w-3.5 text-ink" />
                   {tag}
                 </span>
               ))}
@@ -357,7 +350,7 @@ export default async function HomePage() {
           </div>
         </section>
 
-        <footer className="mt-24 flex flex-col items-center justify-between gap-3 border-t border-white/[0.06] py-8 text-xs text-stone-500 sm:flex-row">
+        <footer className="mt-24 flex flex-col items-center justify-between gap-3 border-t border-line py-8 text-xs text-muted sm:flex-row">
           <BrandLogo size="sm" />
           <span>PatchPilot — Software Engineering &amp; Cybersecurity Capstone</span>
           <span>Next.js 16 • TypeScript • Supabase • three.js</span>
@@ -378,14 +371,14 @@ function SpinBadge() {
             d="M60,60 m-46,0 a46,46 0 1,1 92,0 a46,46 0 1,1 -92,0"
           />
         </defs>
-        <circle cx="60" cy="60" r="58" fill="none" stroke="rgba(246,231,200,0.35)" strokeWidth="0.8" />
-        <text fill="rgba(245,241,234,0.75)" fontSize="9.2" letterSpacing="3.1">
+        <circle cx="60" cy="60" r="58" fill="none" stroke="var(--pp-line)" strokeWidth="0.8" />
+        <text fill="var(--pp-muted)" fontSize="9.2" letterSpacing="3.1">
           <textPath href="#spin-badge-circle">
             DETECT · TRIAGE · PATCH · VERIFY ·
           </textPath>
         </text>
       </svg>
-      <div className="chip-3d absolute inset-[34%] flex items-center justify-center rounded-full text-champagne-200">
+      <div className="chip-3d absolute inset-[34%] flex items-center justify-center rounded-full text-ink">
         <ShieldAlert className="h-4 w-4" />
       </div>
     </div>
@@ -395,7 +388,7 @@ function SpinBadge() {
 /** Four-point sparkle glyph. */
 function Sparkle() {
   return (
-    <svg viewBox="0 0 24 24" className="h-6 w-6 text-champagne-100" fill="currentColor" aria-hidden="true">
+    <svg viewBox="0 0 24 24" className="h-6 w-6 text-ink" fill="currentColor" aria-hidden="true">
       <path d="M12 0c.6 6.6 5.4 11.4 12 12-6.6.6-11.4 5.4-12 12-.6-6.6-5.4-11.4-12-12C6.6 11.4 11.4 6.6 12 0Z" />
     </svg>
   );

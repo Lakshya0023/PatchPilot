@@ -31,25 +31,25 @@ export function AuditLogsView({ initialLogs, authorized }: AuditLogsViewProps) {
           <h1 className="font-display text-gradient text-4xl">
             Security Audit Logs
           </h1>
-          <p className="mt-1 text-xs text-stone-400">
+          <p className="mt-1 text-xs text-muted">
             Immutable security event ledger for compliance and incident
             response.
           </p>
         </div>
-        <Card className="border-rose-500/30">
+        <Card className="border-ink">
           <CardContent className="py-12 text-center space-y-3">
-            <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-xl bg-rose-500/15 border border-rose-500/30 text-rose-400">
+            <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-xl bg-hover border border-ink text-ink">
               <Lock className="h-6 w-6" />
             </div>
-            <h2 className="text-base font-semibold text-white">
+            <h2 className="text-base font-semibold text-ink">
               Access Restricted (403)
             </h2>
-            <p className="mx-auto max-w-md text-xs leading-relaxed text-stone-400">
-              Your current role is <span className="text-stone-200">Developer</span>.
+            <p className="mx-auto max-w-md text-xs leading-relaxed text-muted">
+              Your current role is <span className="text-ink">Developer</span>.
               Organization audit logs contain security-sensitive activity and
               are enforced by both server checks and PostgreSQL RLS to{" "}
-              <span className="text-champagne-300">Admin</span> and{" "}
-              <span className="text-champagne-300">Security Analyst</span> roles only.
+              <span className="text-ink">Admin</span> and{" "}
+              <span className="text-ink">Security Analyst</span> roles only.
             </p>
           </CardContent>
         </Card>
@@ -78,12 +78,12 @@ export function AuditLogsView({ initialLogs, authorized }: AuditLogsViewProps) {
           <h1 className="font-display text-gradient text-4xl">
             Security Audit Logs
           </h1>
-          <p className="mt-1 text-xs text-stone-400">
+          <p className="mt-1 text-xs text-muted">
             Tamper-evident chronological record of authentication, projects,
             findings, and membership changes.
           </p>
         </div>
-        <span className="inline-flex items-center gap-1.5 rounded-lg border border-emerald-500/30 bg-emerald-500/10 px-3 py-1.5 text-[11px] font-mono text-emerald-300">
+        <span className="inline-flex items-center gap-1.5 rounded-lg border border-ink bg-hover px-3 py-1.5 text-[11px] font-mono text-ink">
           <ShieldCheck className="h-3.5 w-3.5" />
           Append-Only (RLS Immutable)
         </span>
@@ -91,7 +91,7 @@ export function AuditLogsView({ initialLogs, authorized }: AuditLogsViewProps) {
 
       <div className="flex flex-col gap-3 sm:flex-row sm:items-center">
         <div className="relative flex-1 max-w-md">
-          <Search className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-stone-500" />
+          <Search className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-muted" />
           <Input
             placeholder="Search actor email, action, or metadata..."
             value={searchQuery}
@@ -126,7 +126,7 @@ export function AuditLogsView({ initialLogs, authorized }: AuditLogsViewProps) {
         <Card className="overflow-hidden">
           <div className="overflow-x-auto">
             <table className="w-full text-left text-xs">
-              <thead className="border-b border-white/[0.08] bg-white/[0.03] text-[11px] font-medium uppercase tracking-wider text-stone-400">
+              <thead className="border-b border-line bg-surface text-[11px] font-medium uppercase tracking-wider text-muted">
                 <tr>
                   <th className="px-4 py-3">Timestamp</th>
                   <th className="px-4 py-3">Actor</th>
@@ -135,27 +135,27 @@ export function AuditLogsView({ initialLogs, authorized }: AuditLogsViewProps) {
                   <th className="px-4 py-3">Metadata</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-white/[0.06]">
+              <tbody className="divide-y divide-line">
                 {filtered.map((log) => (
                   <tr
                     key={log.id}
-                    className="transition-colors hover:bg-white/[0.04]"
+                    className="transition-colors hover:bg-hover"
                   >
-                    <td className="px-4 py-3 whitespace-nowrap font-mono text-[11px] text-stone-400">
+                    <td className="px-4 py-3 whitespace-nowrap font-mono text-[11px] text-muted">
                       {formatDateTime(log.created_at)}
                     </td>
-                    <td className="px-4 py-3 whitespace-nowrap text-stone-200">
+                    <td className="px-4 py-3 whitespace-nowrap text-ink">
                       {log.actor_email ?? "system"}
                     </td>
                     <td className="px-4 py-3 whitespace-nowrap">
-                      <span className="rounded-md border border-champagne-500/25 bg-champagne-500/10 px-2 py-0.5 font-mono text-[11px] text-champagne-300">
+                      <span className="rounded-md border border-line bg-hover px-2 py-0.5 font-mono text-[11px] text-ink">
                         {log.action}
                       </span>
                     </td>
-                    <td className="px-4 py-3 whitespace-nowrap capitalize text-stone-300">
+                    <td className="px-4 py-3 whitespace-nowrap capitalize text-ink">
                       {log.resource_type}
                     </td>
-                    <td className="px-4 py-3 max-w-md font-mono text-[11px] text-stone-400 truncate">
+                    <td className="px-4 py-3 max-w-md font-mono text-[11px] text-muted truncate">
                       {JSON.stringify(log.metadata ?? {})}
                     </td>
                   </tr>

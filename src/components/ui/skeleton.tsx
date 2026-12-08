@@ -7,7 +7,7 @@ export function Skeleton({
   return (
     <div
       className={cn(
-        "shimmer animate-shimmer rounded-2xl border border-white/[0.05]",
+        "shimmer animate-shimmer rounded-2xl border border-line",
         className
       )}
       {...props}

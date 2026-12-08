@@ -13,16 +13,16 @@ export default function AppErrorBoundary({
 }) {
   return (
     <div className="flex min-h-[55vh] items-center justify-center">
-      <Card className="max-w-md w-full border-rose-500/30">
+      <Card className="max-w-md w-full border-ink">
         <CardContent className="pt-6 text-center space-y-4">
-          <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-xl bg-rose-500/15 border border-rose-500/30 text-rose-400">
+          <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-xl bg-hover border border-ink text-ink">
             <AlertTriangle className="h-6 w-6" />
           </div>
           <div className="space-y-1">
-            <h2 className="text-base font-semibold text-white">
+            <h2 className="text-base font-semibold text-ink">
               Unable to load workspace view
             </h2>
-            <p className="text-xs text-stone-400">
+            <p className="text-xs text-muted">
               A safe error boundary caught an unexpected fault. Verify your
               Supabase connection or retry loading this view.
             </p>

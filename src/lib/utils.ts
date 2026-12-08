@@ -1,5 +1,14 @@
 import { clsx, type ClassValue } from "clsx";
 import { twMerge } from "tailwind-merge";
+import {
+  Check,
+  Circle,
+  CircleAlert,
+  Info,
+  OctagonAlert,
+  TriangleAlert,
+  type LucideIcon,
+} from "lucide-react";
 import type {
   AppRole,
   ProjectEnvironment,
@@ -58,73 +67,79 @@ export function formatRelativeTime(value: string | Date): string {
   return formatDate(d);
 }
 
+/**
+ * Severity is shown in grayscale, so every badge pairs its shade with a text label
+ * and a distinct icon: severity never depends on colour alone.
+ */
 export const SEVERITY_META: Record<
   VulnerabilitySeverity,
-  { label: string; badgeClass: string; dotClass: string; color: string }
+  { label: string; badgeClass: string; dotClass: string; color: string; icon: LucideIcon }
 > = {
   critical: {
     label: "Critical",
-    badgeClass:
-      "bg-rose-500/15 text-rose-300 border border-rose-500/30 shadow-[0_0_12px_rgba(244,63,94,0.12)]",
-    dotClass: "bg-rose-400",
-    color: "#f43f5e",
+    badgeClass: "bg-sev-critical text-sev-critical-fg border border-sev-critical",
+    dotClass: "bg-sev-critical",
+    color: "var(--pp-chart-critical)",
+    icon: OctagonAlert,
   },
   high: {
     label: "High",
-    badgeClass:
-      "bg-orange-500/15 text-orange-300 border border-orange-500/30",
-    dotClass: "bg-orange-400",
-    color: "#f97316",
+    badgeClass: "bg-sev-high text-sev-high-fg border border-sev-high",
+    dotClass: "bg-sev-high",
+    color: "var(--pp-chart-high)",
+    icon: TriangleAlert,
   },
   medium: {
     label: "Medium",
-    badgeClass: "bg-amber-500/15 text-amber-300 border border-amber-500/30",
-    dotClass: "bg-amber-400",
-    color: "#f59e0b",
+    badgeClass: "bg-sev-medium text-sev-medium-fg border border-sev-medium",
+    dotClass: "bg-sev-medium",
+    color: "var(--pp-chart-medium)",
+    icon: CircleAlert,
   },
   low: {
     label: "Low",
-    badgeClass: "bg-sky-500/15 text-sky-300 border border-sky-500/30",
-    dotClass: "bg-sky-400",
-    color: "#38bdf8",
+    badgeClass: "bg-sev-low text-sev-low-fg border border-sev-low-border",
+    dotClass: "bg-sev-low-border",
+    color: "var(--pp-chart-low)",
+    icon: Info,
   },
   informational: {
     label: "Info",
-    badgeClass:
-      "bg-stone-500/15 text-stone-300 border border-stone-500/30",
-    dotClass: "bg-stone-400",
-    color: "#94a3b8",
+    badgeClass: "bg-sev-low text-sev-low-fg border border-sev-low-border",
+    dotClass: "bg-sev-low-border",
+    color: "var(--pp-chart-info)",
+    icon: Circle,
   },
 };
 
 export const VULNERABILITY_STATUS_META: Record<
   VulnerabilityStatus,
-  { label: string; badgeClass: string }
+  { label: string; badgeClass: string; icon?: LucideIcon }
 > = {
   open: {
     label: "Open",
-    badgeClass: "bg-rose-500/10 text-rose-300 border border-rose-500/25",
+    badgeClass: "bg-canvas text-ink border border-ink",
   },
   in_progress: {
     label: "In Progress",
-    badgeClass: "bg-champagne-400/15 text-champagne-200 border border-champagne-300/30",
+    badgeClass: "bg-hover text-ink border border-line",
   },
   in_review: {
     label: "In Review",
-    badgeClass: "bg-stone-300/10 text-stone-100 border border-stone-300/30",
+    badgeClass: "bg-hover text-ink border border-line",
   },
   resolved: {
     label: "Resolved",
-    badgeClass:
-      "bg-emerald-500/15 text-emerald-300 border border-emerald-500/30",
+    badgeClass: "bg-canvas text-ink border border-line",
+    icon: Check,
   },
   accepted_risk: {
     label: "Accepted Risk",
-    badgeClass: "bg-amber-500/10 text-amber-300 border border-amber-500/25",
+    badgeClass: "bg-canvas text-ink border border-line",
   },
   false_positive: {
     label: "False Positive",
-    badgeClass: "bg-stone-500/15 text-stone-400 border border-stone-600/40",
+    badgeClass: "bg-canvas text-muted border border-line",
   },
 };
 
@@ -135,19 +150,19 @@ export const PROJECT_STATUS_META: Record<
   active: {
     label: "Active",
     badgeClass:
-      "bg-emerald-500/15 text-emerald-300 border border-emerald-500/30",
+      "bg-hover text-ink border border-ink",
   },
   in_review: {
     label: "In Review",
-    badgeClass: "bg-amber-500/15 text-amber-300 border border-amber-500/30",
+    badgeClass: "bg-hover text-ink border border-ink",
   },
   on_hold: {
     label: "On Hold",
-    badgeClass: "bg-stone-500/15 text-stone-300 border border-stone-500/30",
+    badgeClass: "bg-hover text-ink border border-line",
   },
   archived: {
     label: "Archived",
-    badgeClass: "bg-stone-600/15 text-stone-500 border border-stone-600/30",
+    badgeClass: "bg-hover text-muted border border-line",
   },
 };
 
@@ -157,19 +172,19 @@ export const ENVIRONMENT_META: Record<
 > = {
   production: {
     label: "Production",
-    badgeClass: "bg-champagne-400/10 text-champagne-200 border border-champagne-300/25",
+    badgeClass: "bg-hover text-ink border border-line",
   },
   staging: {
     label: "Staging",
-    badgeClass: "bg-stone-300/10 text-stone-100 border border-stone-300/25",
+    badgeClass: "bg-hover text-ink border border-line",
   },
   development: {
     label: "Development",
-    badgeClass: "bg-stone-500/10 text-stone-300 border border-stone-500/25",
+    badgeClass: "bg-hover text-ink border border-line",
   },
   internal: {
     label: "Internal",
-    badgeClass: "bg-champagne-700/20 text-champagne-300 border border-champagne-600/30",
+    badgeClass: "bg-hover text-ink border border-ink",
   },
 };
 
@@ -179,14 +194,14 @@ export const ROLE_BADGE_META: Record<
 > = {
   admin: {
     label: "Admin",
-    badgeClass: "bg-champagne-400/15 text-champagne-200 border border-champagne-300/30",
+    badgeClass: "bg-hover text-ink border border-ink",
   },
   security_analyst: {
     label: "Security Analyst",
-    badgeClass: "bg-stone-300/10 text-stone-100 border border-stone-300/30",
+    badgeClass: "bg-hover text-ink border border-line",
   },
   developer: {
     label: "Developer",
-    badgeClass: "bg-stone-500/15 text-stone-300 border border-stone-500/30",
+    badgeClass: "bg-hover text-ink border border-line",
   },
 };
