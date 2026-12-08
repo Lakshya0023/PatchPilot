@@ -106,6 +106,7 @@ Open your Supabase **SQL Editor** and run the migrations in order:
 2. `supabase/migrations/202612060002_rls_and_security.sql`
 3. `supabase/migrations/202612070001_fix_grants_and_rls.sql`
 4. `supabase/migrations/202612080001_ai_scans.sql` (scan history and AI findings)
+5. `supabase/migrations/202612090001_allow_account_and_workspace_deletion.sql` (lets accounts and workspaces be deleted)
 
 ### 4. Set Up Free Local AI (for AI code review)
 Install [Ollama](https://ollama.com), then download the code model (about 4.7 GB, one time):
