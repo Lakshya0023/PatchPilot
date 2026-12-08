@@ -1,8 +1,42 @@
 @import "tailwindcss";
 
+/* ==========================================================================
+   PatchPilot — Liquid Glass design system
+   Deep-space canvas, drifting aurora light, frosted "liquid" glass surfaces
+   with specular rims, and soft 3D depth.
+   ========================================================================== */
+
 :root {
-  --background: #ffffff;
-  --foreground: #171717;
+  --background: #050913;
+  --foreground: #f1f5f9;
+  --surface: rgba(255, 255, 255, 0.045);
+  --surface-elevated: rgba(255, 255, 255, 0.07);
+  --border-subtle: rgba(255, 255, 255, 0.08);
+
+  /* ------------------------------------------------------------------
+     Palette: "Midnight Azure"
+     One analogous brand family (azure → sky → aqua) on deep ink navy.
+     Warm hues are reserved for meaning (severity / alerts), plus one
+     faint "dawn" glow in the background for depth.
+     Change these values to re-theme the whole app.
+     ------------------------------------------------------------------ */
+  --ink: #050913;
+  --azure: #3b82f6;
+  --azure-deep: #1d4ed8;
+  --azure-soft: #93c5fd;
+  --sky: #38bdf8;
+  --aqua: #2dd4bf;
+  --aqua-soft: #99f6e4;
+  --dawn: #fb923c;
+
+  --accent: var(--sky);
+  --grad-primary: linear-gradient(180deg, #60a5fa 0%, #2f6fed 48%, #1d4ed8 100%);
+  --grad-brand: conic-gradient(from 210deg, #3b82f6, #38bdf8, #2dd4bf, #3b82f6);
+  --grad-text-title: linear-gradient(120deg, #ffffff 0%, #e0f2fe 55%, #ccfbf1 100%);
+  --grad-text-accent: linear-gradient(105deg, #93c5fd 0%, #38bdf8 45%, #2dd4bf 100%);
+
+  --ease-spring: cubic-bezier(0.22, 1.2, 0.36, 1);
+  --ease-smooth: cubic-bezier(0.22, 1, 0.36, 1);
 }
 
 @theme inline {
@@ -10,17 +44,605 @@
   --color-foreground: var(--foreground);
   --font-sans: var(--font-geist-sans);
   --font-mono: var(--font-geist-mono);
+  --color-azure: var(--azure);
+  --color-azure-deep: var(--azure-deep);
+  --color-azure-soft: var(--azure-soft);
+  --color-sky-brand: var(--sky);
+  --color-aqua: var(--aqua);
+  --color-aqua-soft: var(--aqua-soft);
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
+@theme {
+  --animate-fade-up: fade-up 0.7s cubic-bezier(0.22, 1, 0.36, 1) backwards;
+  --animate-float: float 7s ease-in-out infinite;
+  --animate-float-slow: float 11s ease-in-out infinite;
+  --animate-dialog-in: dialog-in 0.42s cubic-bezier(0.22, 1.2, 0.36, 1);
+  --animate-dialog-out: dialog-out 0.18s ease-in forwards;
+  --animate-overlay-in: overlay-in 0.3s ease-out;
+  --animate-overlay-out: overlay-out 0.18s ease-in forwards;
+  --animate-pop-in: pop-in 0.28s cubic-bezier(0.22, 1.2, 0.36, 1);
+  --animate-pop-out: pop-out 0.14s ease-in forwards;
+  --animate-spin-slow: spin 24s linear infinite;
+  --animate-shimmer: shimmer 1.8s ease-in-out infinite;
+
+  @keyframes fade-up {
+    from {
+      opacity: 0;
+      transform: translateY(14px) scale(0.985);
+      filter: blur(4px);
+    }
+    to {
+      opacity: 1;
+      transform: none;
+      filter: none;
+    }
+  }
+  @keyframes float {
+    0%,
+    100% {
+      transform: translate3d(0, 0, 0);
+    }
+    50% {
+      transform: translate3d(0, -14px, 0);
+    }
+  }
+  @keyframes dialog-in {
+    from {
+      opacity: 0;
+      transform: scale(0.94) translateY(10px);
+      filter: blur(6px);
+    }
+    to {
+      opacity: 1;
+      transform: none;
+      filter: none;
+    }
+  }
+  @keyframes dialog-out {
+    to {
+      opacity: 0;
+      transform: scale(0.97) translateY(6px);
+    }
+  }
+  @keyframes overlay-in {
+    from {
+      opacity: 0;
+    }
+  }
+  @keyframes overlay-out {
+    to {
+      opacity: 0;
+    }
+  }
+  @keyframes pop-in {
+    from {
+      opacity: 0;
+      transform: scale(0.92) translateY(-4px);
+    }
+    to {
+      opacity: 1;
+      transform: none;
+    }
+  }
+  @keyframes pop-out {
+    to {
+      opacity: 0;
+      transform: scale(0.96);
+    }
+  }
+  @keyframes shimmer {
+    from {
+      background-position: 200% 0;
+    }
+    to {
+      background-position: -200% 0;
+    }
   }
 }
 
-body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+@layer base {
+  * {
+    border-color: var(--border-subtle);
+  }
+
+  html {
+    background-color: var(--background);
+    color: var(--foreground);
+    color-scheme: dark;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    text-rendering: optimizeLegibility;
+  }
+
+  body {
+    /* Transparent so the fixed aurora layer (z -10) shows through. */
+    background-color: transparent;
+    color: var(--foreground);
+    font-family: var(--font-geist-sans), ui-sans-serif, system-ui, -apple-system,
+      sans-serif;
+  }
+}
+
+/* ==========================================================================
+   Aurora background
+   ========================================================================== */
+
+.liquid-canvas {
+  position: fixed;
+  inset: 0;
+  z-index: -10;
+  overflow: hidden;
+  pointer-events: none;
+  background:
+    radial-gradient(120% 80% at 50% -20%, #0a1838 0%, transparent 60%),
+    linear-gradient(180deg, #06101f 0%, #050913 55%, #03060c 100%);
+}
+
+.liquid-blob {
+  position: absolute;
+  border-radius: 9999px;
+  opacity: 0.55;
+  will-change: transform;
+  animation: blob-drift 26s ease-in-out infinite alternate;
+}
+
+.liquid-blob--azure {
+  width: 64vmax;
+  height: 64vmax;
+  top: -26vmax;
+  right: -20vmax;
+  background: radial-gradient(
+    circle at center,
+    rgba(37, 99, 235, 0.55),
+    rgba(37, 99, 235, 0.1) 45%,
+    transparent 70%
+  );
+}
+
+.liquid-blob--aqua {
+  width: 54vmax;
+  height: 54vmax;
+  top: -20vmax;
+  left: -18vmax;
+  background: radial-gradient(
+    circle at center,
+    rgba(45, 212, 191, 0.32),
+    rgba(45, 212, 191, 0.06) 45%,
+    transparent 70%
+  );
+  animation-duration: 32s;
+  animation-delay: -8s;
+}
+
+.liquid-blob--sky {
+  width: 52vmax;
+  height: 52vmax;
+  bottom: -28vmax;
+  left: 14vmax;
+  background: radial-gradient(
+    circle at center,
+    rgba(56, 189, 248, 0.3),
+    rgba(56, 189, 248, 0.05) 45%,
+    transparent 70%
+  );
+  animation-duration: 30s;
+  animation-delay: -14s;
+}
+
+.liquid-blob--dawn {
+  width: 38vmax;
+  height: 38vmax;
+  bottom: -16vmax;
+  right: -10vmax;
+  opacity: 0.4;
+  background: radial-gradient(
+    circle at center,
+    rgba(251, 146, 60, 0.22),
+    rgba(251, 146, 60, 0.04) 45%,
+    transparent 70%
+  );
+  animation-duration: 36s;
+  animation-delay: -20s;
+}
+
+@keyframes blob-drift {
+  0% {
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+  33% {
+    transform: translate3d(6vmax, 4vmax, 0) scale(1.08);
+  }
+  66% {
+    transform: translate3d(-4vmax, 7vmax, 0) scale(0.94);
+  }
+  100% {
+    transform: translate3d(3vmax, -3vmax, 0) scale(1.04);
+  }
+}
+
+/* Faint perspective grid that fades toward the edges */
+.liquid-grid {
+  position: absolute;
+  inset: 0;
+  background-image:
+    linear-gradient(to right, rgba(148, 197, 255, 0.045) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(148, 197, 255, 0.045) 1px, transparent 1px);
+  background-size: 44px 44px;
+  mask-image: radial-gradient(ellipse 70% 55% at 50% 0%, #000 30%, transparent 75%);
+}
+
+/* Film grain to keep the gradients smooth & tactile */
+.liquid-noise {
+  position: absolute;
+  inset: -50%;
+  opacity: 0.06;
+  mix-blend-mode: overlay;
+  background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='160' height='160'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' stitchTiles='stitch'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>");
+}
+
+/* Legacy helpers kept for compatibility */
+.bg-cyber-grid {
+  background-image: none;
+}
+.bg-cyber-radial {
+  background-image: none;
+}
+
+/* ==========================================================================
+   Liquid glass surfaces
+   ========================================================================== */
+
+/* Standard frosted panel: cards, sidebars, headers */
+@utility glass {
+  background:
+    linear-gradient(
+      150deg,
+      rgba(255, 255, 255, 0.085) 0%,
+      rgba(255, 255, 255, 0.035) 42%,
+      rgba(255, 255, 255, 0.02) 100%
+    );
+  -webkit-backdrop-filter: blur(24px) saturate(170%);
+  backdrop-filter: blur(24px) saturate(170%);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  box-shadow:
+    inset 0 1px 0 0 rgba(255, 255, 255, 0.12),
+    inset 0 -1px 0 0 rgba(255, 255, 255, 0.02),
+    0 1px 2px rgba(0, 0, 0, 0.35),
+    0 12px 32px -8px rgba(0, 0, 0, 0.55),
+    0 30px 60px -30px rgba(2, 6, 23, 0.8);
+}
+
+/* Denser glass: dialogs, menus, popovers that float over content */
+@utility glass-strong {
+  background:
+    linear-gradient(
+      155deg,
+      rgba(22, 38, 70, 0.84) 0%,
+      rgba(11, 20, 40, 0.82) 55%,
+      rgba(8, 14, 30, 0.88) 100%
+    );
+  -webkit-backdrop-filter: blur(32px) saturate(180%);
+  backdrop-filter: blur(32px) saturate(180%);
+  border: 1px solid rgba(255, 255, 255, 0.11);
+  box-shadow:
+    inset 0 1px 0 0 rgba(255, 255, 255, 0.16),
+    0 2px 6px rgba(0, 0, 0, 0.35),
+    0 24px 60px -12px rgba(0, 0, 0, 0.7),
+    0 0 0 1px rgba(0, 0, 0, 0.25);
+}
+
+/* Lightweight inset well for content inside glass panels */
+@utility glass-well {
+  background: rgba(255, 255, 255, 0.03);
+  border: 1px solid rgba(255, 255, 255, 0.065);
+  box-shadow: inset 0 1px 2px rgba(0, 0, 0, 0.25);
+}
+
+/* Specular gradient rim — the "liquid" light catching the glass edge.
+   Element must be positioned (relative/absolute/fixed). */
+@utility glass-rim {
+  &::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    padding: 1px;
+    pointer-events: none;
+    background: linear-gradient(
+      155deg,
+      rgba(255, 255, 255, 0.38) 0%,
+      rgba(255, 255, 255, 0.08) 22%,
+      rgba(255, 255, 255, 0) 48%,
+      rgba(56, 189, 248, 0.08) 78%,
+      rgba(45, 212, 191, 0.3) 100%
+    );
+    -webkit-mask:
+      linear-gradient(#000 0 0) content-box,
+      linear-gradient(#000 0 0);
+    -webkit-mask-composite: xor;
+    mask-composite: exclude;
+  }
+}
+
+/* Glossy 3D chip for icons */
+@utility chip-3d {
+  position: relative;
+  background:
+    radial-gradient(120% 120% at 30% 0%, rgba(255, 255, 255, 0.22), transparent 55%),
+    linear-gradient(160deg, rgba(255, 255, 255, 0.1), rgba(255, 255, 255, 0.02));
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.35),
+    inset 0 -3px 6px rgba(0, 0, 0, 0.25),
+    0 6px 14px -4px rgba(0, 0, 0, 0.6),
+    0 0 18px -4px currentColor;
+}
+
+/* Gradient text */
+@utility text-gradient {
+  background: var(--grad-text-title);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+@utility text-gradient-accent {
+  background: var(--grad-text-accent);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+/* Brand fills */
+@utility bg-liquid-primary {
+  background-image: var(--grad-primary);
+}
+
+@utility bg-brand-conic {
+  background-image: var(--grad-brand);
+}
+
+/* ==========================================================================
+   Liquid buttons — glossy highlight + sheen sweep
+   ========================================================================== */
+
+@layer components {
+  .btn-liquid {
+    position: relative;
+    isolation: isolate;
+    overflow: hidden;
+  }
+
+  .btn-liquid::before {
+    /* Upper gloss — the curved reflection on a liquid drop */
+    content: "";
+    position: absolute;
+    inset: 1px 1px 50% 1px;
+    border-radius: inherit;
+    background: linear-gradient(180deg, rgba(255, 255, 255, 0.35), rgba(255, 255, 255, 0.04));
+    opacity: 0.7;
+    pointer-events: none;
+    z-index: -1;
+  }
+
+  .btn-liquid::after {
+    /* Sheen that sweeps across on hover */
+    content: "";
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    left: -60%;
+    width: 45%;
+    transform: skewX(-20deg);
+    background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.45), transparent);
+    opacity: 0;
+    pointer-events: none;
+  }
+
+  .btn-liquid:hover::after {
+    opacity: 1;
+    left: 120%;
+    transition:
+      left 0.75s var(--ease-smooth),
+      opacity 0.2s;
+  }
+}
+
+/* ==========================================================================
+   3D tilt cards
+   ========================================================================== */
+
+.tilt-card {
+  position: relative;
+  transform: perspective(1000px) rotateX(var(--rx, 0deg)) rotateY(var(--ry, 0deg))
+    translateY(var(--lift, 0px));
+  transition:
+    transform 0.6s var(--ease-smooth),
+    box-shadow 0.6s var(--ease-smooth);
+  will-change: transform;
+}
+
+.tilt-card[data-tilting="true"] {
+  --lift: -4px;
+  transition:
+    transform 0.12s ease-out,
+    box-shadow 0.4s var(--ease-smooth);
+  box-shadow:
+    inset 0 1px 0 0 rgba(255, 255, 255, 0.16),
+    0 2px 4px rgba(0, 0, 0, 0.35),
+    0 28px 60px -18px rgba(0, 0, 0, 0.75),
+    0 0 40px -12px var(--glow, rgba(56, 189, 248, 0.35));
+}
+
+.tilt-glare {
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  pointer-events: none;
+  background: radial-gradient(
+    circle at var(--gx, 50%) var(--gy, 0%),
+    rgba(255, 255, 255, 0.16),
+    rgba(255, 255, 255, 0.04) 30%,
+    transparent 55%
+  );
+  opacity: 0;
+  transition: opacity 0.4s ease;
+}
+
+.tilt-card[data-tilting="true"] .tilt-glare {
+  opacity: 1;
+}
+
+/* ==========================================================================
+   3D hero orb
+   ========================================================================== */
+
+.orb-scene {
+  perspective: 1100px;
+  transform-style: preserve-3d;
+}
+
+.orb-core {
+  background:
+    radial-gradient(circle at 32% 26%, rgba(255, 255, 255, 0.55), rgba(255, 255, 255, 0) 22%),
+    radial-gradient(circle at 72% 78%, rgba(45, 212, 191, 0.5), transparent 48%),
+    radial-gradient(circle at 24% 72%, rgba(59, 130, 246, 0.6), transparent 52%),
+    radial-gradient(circle at 50% 50%, rgba(18, 40, 90, 0.88), rgba(6, 12, 30, 0.96) 70%);
+  box-shadow:
+    inset 0 2px 1px rgba(255, 255, 255, 0.35),
+    inset 0 -18px 40px rgba(0, 0, 0, 0.55),
+    inset 0 0 60px rgba(59, 130, 246, 0.35),
+    0 30px 80px -20px rgba(56, 189, 248, 0.45),
+    0 0 120px -20px rgba(37, 99, 235, 0.55);
+}
+
+.orb-ring {
+  position: absolute;
+  inset: 0;
+  border-radius: 9999px;
+  border: 1px solid rgba(147, 197, 253, 0.28);
+  box-shadow:
+    0 0 24px rgba(56, 189, 248, 0.15),
+    inset 0 0 24px rgba(59, 130, 246, 0.12);
+}
+
+.orb-ring--a {
+  animation: ring-a 18s linear infinite;
+}
+.orb-ring--b {
+  border-color: rgba(153, 246, 228, 0.25);
+  animation: ring-b 24s linear infinite;
+}
+.orb-ring--c {
+  border-style: dashed;
+  border-color: rgba(255, 255, 255, 0.12);
+  animation: ring-c 40s linear infinite;
+}
+
+@keyframes ring-a {
+  from {
+    transform: rotateX(72deg) rotateZ(0deg);
+  }
+  to {
+    transform: rotateX(72deg) rotateZ(360deg);
+  }
+}
+@keyframes ring-b {
+  from {
+    transform: rotateY(68deg) rotateX(18deg) rotateZ(0deg);
+  }
+  to {
+    transform: rotateY(68deg) rotateX(18deg) rotateZ(-360deg);
+  }
+}
+@keyframes ring-c {
+  from {
+    transform: rotateX(58deg) rotateY(-24deg) rotateZ(0deg) scale(1.18);
+  }
+  to {
+    transform: rotateX(58deg) rotateY(-24deg) rotateZ(360deg) scale(1.18);
+  }
+}
+
+/* ==========================================================================
+   Motion helpers
+   ========================================================================== */
+
+/* Staggered entrance for direct children */
+.stagger > * {
+  animation: fade-up 0.7s var(--ease-smooth) backwards;
+}
+.stagger > *:nth-child(1) { animation-delay: 0.02s; }
+.stagger > *:nth-child(2) { animation-delay: 0.08s; }
+.stagger > *:nth-child(3) { animation-delay: 0.14s; }
+.stagger > *:nth-child(4) { animation-delay: 0.2s; }
+.stagger > *:nth-child(5) { animation-delay: 0.26s; }
+.stagger > *:nth-child(6) { animation-delay: 0.32s; }
+.stagger > *:nth-child(7) { animation-delay: 0.38s; }
+.stagger > *:nth-child(8) { animation-delay: 0.44s; }
+.stagger > *:nth-child(n + 9) { animation-delay: 0.5s; }
+
+.shimmer {
+  background: linear-gradient(
+    100deg,
+    rgba(255, 255, 255, 0.04) 20%,
+    rgba(255, 255, 255, 0.11) 40%,
+    rgba(255, 255, 255, 0.04) 60%
+  );
+  background-size: 200% 100%;
+}
+
+/* ==========================================================================
+   Recharts polish
+   ========================================================================== */
+
+.recharts-tooltip-wrapper .recharts-default-tooltip {
+  -webkit-backdrop-filter: blur(18px) saturate(170%);
+  backdrop-filter: blur(18px) saturate(170%);
+}
+
+.recharts-cartesian-grid line {
+  stroke: rgba(255, 255, 255, 0.06);
+}
+
+/* ==========================================================================
+   Scrollbar
+   ========================================================================== */
+
+::-webkit-scrollbar {
+  width: 10px;
+  height: 10px;
+}
+
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+::-webkit-scrollbar-thumb {
+  background: rgba(255, 255, 255, 0.12);
+  border-radius: 9999px;
+  border: 3px solid transparent;
+  background-clip: padding-box;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: rgba(255, 255, 255, 0.22);
+  background-clip: padding-box;
+}
+
+/* ==========================================================================
+   Accessibility: respect reduced motion
+   ========================================================================== */
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.001ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.001ms !important;
+  }
+  .tilt-card {
+    transform: none !important;
+  }
 }
