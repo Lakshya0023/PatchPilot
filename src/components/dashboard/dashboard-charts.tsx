@@ -35,7 +35,7 @@ const TOOLTIP_STYLE = {
   boxShadow: "inset 0 1px 0 rgba(255,255,255,0.12), 0 16px 40px -10px rgba(0,0,0,0.7)",
   padding: "8px 12px",
   fontSize: "12px",
-  color: "#f8fafc",
+  color: "#f5f1ea",
 };
 
 const emptySubscribe = () => () => {};
@@ -59,7 +59,7 @@ export function DashboardCharts({ metrics }: DashboardChartsProps) {
                 Discovered findings vs. verified remediations over the last 14 days
               </CardDescription>
             </div>
-            <div className="flex items-center gap-3 text-[11px] text-slate-400">
+            <div className="flex items-center gap-3 text-[11px] text-stone-400">
               <span className="inline-flex items-center gap-1.5">
                 <span className="h-2 w-2 rounded-full bg-rose-400" />
                 Discovered
@@ -91,16 +91,16 @@ export function DashboardCharts({ metrics }: DashboardChartsProps) {
                       <stop offset="95%" stopColor="#10b981" stopOpacity={0} />
                     </linearGradient>
                   </defs>
-                  <CartesianGrid strokeDasharray="3 3" stroke="rgba(148,163,184,0.1)" />
+                  <CartesianGrid strokeDasharray="3 3" stroke="rgba(168,162,158,0.1)" />
                   <XAxis
                     dataKey="date"
-                    tick={{ fill: "#94a3b8", fontSize: 11 }}
+                    tick={{ fill: "#a8a29e", fontSize: 11 }}
                     tickLine={false}
                     axisLine={false}
                   />
                   <YAxis
                     allowDecimals={false}
-                    tick={{ fill: "#94a3b8", fontSize: 11 }}
+                    tick={{ fill: "#a8a29e", fontSize: 11 }}
                     tickLine={false}
                     axisLine={false}
                   />
@@ -150,21 +150,21 @@ export function DashboardCharts({ metrics }: DashboardChartsProps) {
                   data={metrics.severityDistribution}
                   margin={{ top: 10, right: 12, left: -16, bottom: 0 }}
                 >
-                  <CartesianGrid strokeDasharray="3 3" stroke="rgba(148,163,184,0.1)" />
+                  <CartesianGrid strokeDasharray="3 3" stroke="rgba(168,162,158,0.1)" />
                   <XAxis
                     dataKey="label"
-                    tick={{ fill: "#94a3b8", fontSize: 11 }}
+                    tick={{ fill: "#a8a29e", fontSize: 11 }}
                     tickLine={false}
                     axisLine={false}
                   />
                   <YAxis
                     allowDecimals={false}
-                    tick={{ fill: "#94a3b8", fontSize: 11 }}
+                    tick={{ fill: "#a8a29e", fontSize: 11 }}
                     tickLine={false}
                     axisLine={false}
                   />
                   <Tooltip
-                    cursor={{ fill: "rgba(148,163,184,0.06)" }}
+                    cursor={{ fill: "rgba(168,162,158,0.06)" }}
                     contentStyle={TOOLTIP_STYLE}
                   />
                   <Bar dataKey="count" name="Findings" radius={[6, 6, 0, 0]}>

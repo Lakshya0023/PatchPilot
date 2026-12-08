@@ -55,6 +55,10 @@ export function canManageMembers(role: AppRole): boolean {
   return hasRole(role, ["admin"]);
 }
 
-export function canSeedDemoData(role: AppRole): boolean {
+export function canRunScans(role: AppRole): boolean {
+  return hasRole(role, ["admin", "security_analyst"]);
+}
+
+export function canPurgeDemoData(role: AppRole): boolean {
   return hasRole(role, ["admin"]);
 }

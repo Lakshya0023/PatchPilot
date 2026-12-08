@@ -28,10 +28,10 @@ export function AuditLogsView({ initialLogs, authorized }: AuditLogsViewProps) {
     return (
       <div className="space-y-6">
         <div>
-          <h1 className="text-gradient text-3xl font-semibold tracking-tight">
+          <h1 className="font-display text-gradient text-4xl">
             Security Audit Logs
           </h1>
-          <p className="mt-1 text-xs text-slate-400">
+          <p className="mt-1 text-xs text-stone-400">
             Immutable security event ledger for compliance and incident
             response.
           </p>
@@ -44,12 +44,12 @@ export function AuditLogsView({ initialLogs, authorized }: AuditLogsViewProps) {
             <h2 className="text-base font-semibold text-white">
               Access Restricted (403)
             </h2>
-            <p className="mx-auto max-w-md text-xs leading-relaxed text-slate-400">
-              Your current role is <span className="text-slate-200">Developer</span>.
+            <p className="mx-auto max-w-md text-xs leading-relaxed text-stone-400">
+              Your current role is <span className="text-stone-200">Developer</span>.
               Organization audit logs contain security-sensitive activity and
               are enforced by both server checks and PostgreSQL RLS to{" "}
-              <span className="text-sky-300">Admin</span> and{" "}
-              <span className="text-sky-300">Security Analyst</span> roles only.
+              <span className="text-champagne-300">Admin</span> and{" "}
+              <span className="text-champagne-300">Security Analyst</span> roles only.
             </p>
           </CardContent>
         </Card>
@@ -75,10 +75,10 @@ export function AuditLogsView({ initialLogs, authorized }: AuditLogsViewProps) {
     <div className="space-y-6">
       <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
         <div>
-          <h1 className="text-gradient text-3xl font-semibold tracking-tight">
+          <h1 className="font-display text-gradient text-4xl">
             Security Audit Logs
           </h1>
-          <p className="mt-1 text-xs text-slate-400">
+          <p className="mt-1 text-xs text-stone-400">
             Tamper-evident chronological record of authentication, projects,
             findings, and membership changes.
           </p>
@@ -91,7 +91,7 @@ export function AuditLogsView({ initialLogs, authorized }: AuditLogsViewProps) {
 
       <div className="flex flex-col gap-3 sm:flex-row sm:items-center">
         <div className="relative flex-1 max-w-md">
-          <Search className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-500" />
+          <Search className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-stone-500" />
           <Input
             placeholder="Search actor email, action, or metadata..."
             value={searchQuery}
@@ -126,7 +126,7 @@ export function AuditLogsView({ initialLogs, authorized }: AuditLogsViewProps) {
         <Card className="overflow-hidden">
           <div className="overflow-x-auto">
             <table className="w-full text-left text-xs">
-              <thead className="border-b border-white/[0.08] bg-white/[0.03] text-[11px] font-medium uppercase tracking-wider text-slate-400">
+              <thead className="border-b border-white/[0.08] bg-white/[0.03] text-[11px] font-medium uppercase tracking-wider text-stone-400">
                 <tr>
                   <th className="px-4 py-3">Timestamp</th>
                   <th className="px-4 py-3">Actor</th>
@@ -141,21 +141,21 @@ export function AuditLogsView({ initialLogs, authorized }: AuditLogsViewProps) {
                     key={log.id}
                     className="transition-colors hover:bg-white/[0.04]"
                   >
-                    <td className="px-4 py-3 whitespace-nowrap font-mono text-[11px] text-slate-400">
+                    <td className="px-4 py-3 whitespace-nowrap font-mono text-[11px] text-stone-400">
                       {formatDateTime(log.created_at)}
                     </td>
-                    <td className="px-4 py-3 whitespace-nowrap text-slate-200">
+                    <td className="px-4 py-3 whitespace-nowrap text-stone-200">
                       {log.actor_email ?? "system"}
                     </td>
                     <td className="px-4 py-3 whitespace-nowrap">
-                      <span className="rounded-md border border-sky-500/25 bg-sky-500/10 px-2 py-0.5 font-mono text-[11px] text-sky-300">
+                      <span className="rounded-md border border-champagne-500/25 bg-champagne-500/10 px-2 py-0.5 font-mono text-[11px] text-champagne-300">
                         {log.action}
                       </span>
                     </td>
-                    <td className="px-4 py-3 whitespace-nowrap capitalize text-slate-300">
+                    <td className="px-4 py-3 whitespace-nowrap capitalize text-stone-300">
                       {log.resource_type}
                     </td>
-                    <td className="px-4 py-3 max-w-md font-mono text-[11px] text-slate-400 truncate">
+                    <td className="px-4 py-3 max-w-md font-mono text-[11px] text-stone-400 truncate">
                       {JSON.stringify(log.metadata ?? {})}
                     </td>
                   </tr>

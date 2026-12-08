@@ -7,7 +7,8 @@ import {
   canEditFullVulnerability,
   canManageMembers,
   canRemediateVulnerability,
-  canSeedDemoData,
+  canPurgeDemoData,
+  canRunScans,
   canUpdateProject,
   canViewAuditLogs,
 } from "@/lib/security/rbac";
@@ -22,7 +23,8 @@ describe("RBAC least-privilege permissions matrix", () => {
     expect(canDeleteVulnerability("admin")).toBe(true);
     expect(canViewAuditLogs("admin")).toBe(true);
     expect(canManageMembers("admin")).toBe(true);
-    expect(canSeedDemoData("admin")).toBe(true);
+    expect(canPurgeDemoData("admin")).toBe(true);
+    expect(canRunScans("admin")).toBe(true);
   });
 
   it("grants project/vuln triage and audit read to security_analyst without admin org controls", () => {
@@ -34,7 +36,8 @@ describe("RBAC least-privilege permissions matrix", () => {
     expect(canDeleteVulnerability("security_analyst")).toBe(true);
     expect(canViewAuditLogs("security_analyst")).toBe(true);
     expect(canManageMembers("security_analyst")).toBe(false);
-    expect(canSeedDemoData("security_analyst")).toBe(false);
+    expect(canPurgeDemoData("security_analyst")).toBe(false);
+    expect(canRunScans("security_analyst")).toBe(true);
   });
 
   it("restricts developer strictly to remediation updates", () => {
@@ -47,5 +50,6 @@ describe("RBAC least-privilege permissions matrix", () => {
     expect(canDeleteVulnerability("developer")).toBe(false);
     expect(canViewAuditLogs("developer")).toBe(false);
     expect(canManageMembers("developer")).toBe(false);
+    expect(canRunScans("developer")).toBe(false);
   });
 });

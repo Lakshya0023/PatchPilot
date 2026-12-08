@@ -324,10 +324,10 @@ export function VulnerabilitiesView({
     <div className="space-y-6">
       <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
         <div>
-          <h1 className="text-gradient text-3xl font-semibold tracking-tight">
+          <h1 className="font-display text-gradient text-4xl">
             Vulnerabilities
           </h1>
-          <p className="mt-1 text-xs text-slate-400">
+          <p className="mt-1 text-xs text-stone-400">
             Triage security findings, assign engineers, track CVSS risk bands,
             and verify remediation.
           </p>
@@ -345,7 +345,7 @@ export function VulnerabilitiesView({
         <CardContent className="p-4">
           <div className="grid grid-cols-1 gap-3 md:grid-cols-12">
             <div className="relative md:col-span-5">
-              <Search className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-500" />
+              <Search className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-stone-500" />
               <Input
                 placeholder="Search title, CWE, affected component, or project..."
                 value={searchQuery}
@@ -408,9 +408,9 @@ export function VulnerabilitiesView({
             severityFilter !== "all" ||
             statusFilter !== "all" ||
             projectFilter !== "all") && (
-            <div className="mt-3 flex items-center justify-between border-t border-white/[0.08] pt-2.5 text-xs text-slate-400">
+            <div className="mt-3 flex items-center justify-between border-t border-white/[0.08] pt-2.5 text-xs text-stone-400">
               <span className="inline-flex items-center gap-1.5">
-                <Filter className="h-3.5 w-3.5 text-sky-300" />
+                <Filter className="h-3.5 w-3.5 text-champagne-300" />
                 Showing {filtered.length} of {vulnerabilities.length} findings
               </span>
               <button
@@ -421,7 +421,7 @@ export function VulnerabilitiesView({
                   setStatusFilter("all");
                   setProjectFilter("all");
                 }}
-                className="text-sky-300 hover:text-sky-200 cursor-pointer"
+                className="text-champagne-300 hover:text-champagne-200 cursor-pointer"
               >
                 Clear filters
               </button>
@@ -441,7 +441,7 @@ export function VulnerabilitiesView({
           }
           description={
             vulnerabilities.length === 0
-              ? "Log findings manually or seed demonstration data to inspect CVSS severity bands and remediation workflows."
+              ? "Run an AI scan on a project's repository to detect real vulnerabilities, or log findings manually."
               : "Adjust your search or severity/status/project filters."
           }
           action={
@@ -457,7 +457,7 @@ export function VulnerabilitiesView({
         <Card className="overflow-hidden">
           <div className="overflow-x-auto">
             <table className="w-full text-left text-xs">
-              <thead className="border-b border-white/[0.08] bg-white/[0.03] text-[11px] font-medium uppercase tracking-wider text-slate-400">
+              <thead className="border-b border-white/[0.08] bg-white/[0.03] text-[11px] font-medium uppercase tracking-wider text-stone-400">
                 <tr>
                   <th className="px-4 py-3">Severity</th>
                   <th className="px-4 py-3">CVSS</th>
@@ -492,29 +492,39 @@ export function VulnerabilitiesView({
                           {sevMeta.label}
                         </span>
                       </td>
-                      <td className="px-4 py-3.5 whitespace-nowrap font-mono font-semibold text-slate-200">
+                      <td className="px-4 py-3.5 whitespace-nowrap font-mono font-semibold text-stone-200">
                         {vuln.cvss_score.toFixed(1)}
                       </td>
                       <td className="px-4 py-3.5 max-w-sm">
                         <button
                           type="button"
                           onClick={() => setInspectTarget(vuln)}
-                          className="text-left font-medium text-slate-100 hover:text-sky-200 transition-colors cursor-pointer line-clamp-1"
+                          className="text-left font-medium text-stone-100 hover:text-champagne-200 transition-colors cursor-pointer line-clamp-1"
                         >
                           {vuln.title}
                         </button>
-                        <div className="mt-1 flex flex-wrap items-center gap-2 font-mono text-[11px] text-slate-400">
+                        <div className="mt-1 flex flex-wrap items-center gap-2 font-mono text-[11px] text-stone-400">
                           <span className="truncate max-w-[220px]">
                             {vuln.affected_component}
                           </span>
                           {vuln.cwe_id && (
-                            <span className="rounded-full bg-white/[0.08] px-2 py-0.5 text-[10px] text-slate-300">
+                            <span className="rounded-full bg-white/[0.08] px-2 py-0.5 text-[10px] text-stone-300">
                               {vuln.cwe_id}
+                            </span>
+                          )}
+                          {vuln.source === "ai_code_review" && (
+                            <span className="rounded-full border border-champagne-300/30 bg-champagne-300/10 px-2 py-0.5 text-[10px] text-champagne-200">
+                              AI detected
+                            </span>
+                          )}
+                          {vuln.source === "dependency_scan" && (
+                            <span className="rounded-full border border-sky-400/30 bg-sky-400/10 px-2 py-0.5 text-[10px] text-sky-200">
+                              Dependency
                             </span>
                           )}
                         </div>
                       </td>
-                      <td className="px-4 py-3.5 whitespace-nowrap text-slate-300">
+                      <td className="px-4 py-3.5 whitespace-nowrap text-stone-300">
                         {vuln.project?.name ?? "Unknown"}
                       </td>
                       <td className="px-4 py-3.5 whitespace-nowrap">
@@ -527,12 +537,12 @@ export function VulnerabilitiesView({
                           {statusMeta.label}
                         </span>
                       </td>
-                      <td className="px-4 py-3.5 whitespace-nowrap text-slate-300">
+                      <td className="px-4 py-3.5 whitespace-nowrap text-stone-300">
                         {vuln.assignee?.full_name ?? (
-                          <span className="text-slate-500">Unassigned</span>
+                          <span className="text-stone-500">Unassigned</span>
                         )}
                       </td>
-                      <td className="px-4 py-3.5 whitespace-nowrap font-mono text-[11px] text-slate-400">
+                      <td className="px-4 py-3.5 whitespace-nowrap font-mono text-[11px] text-stone-400">
                         {formatDate(vuln.discovered_at)}
                       </td>
                       <td className="px-4 py-3.5 whitespace-nowrap text-right">
@@ -562,7 +572,7 @@ export function VulnerabilitiesView({
                             {allowFullEdit ? (
                               <Pencil className="h-3.5 w-3.5" />
                             ) : (
-                              <Wrench className="h-3.5 w-3.5 text-sky-300" />
+                              <Wrench className="h-3.5 w-3.5 text-champagne-300" />
                             )}
                           </Button>
                           {allowDelete && (
@@ -618,8 +628,13 @@ export function VulnerabilitiesView({
                     {VULNERABILITY_STATUS_META[inspectTarget.status].label}
                   </span>
                   {inspectTarget.cwe_id && (
-                    <span className="rounded-full bg-white/[0.08] px-2.5 py-0.5 font-mono text-[11px] text-slate-300">
+                    <span className="rounded-full bg-white/[0.08] px-2.5 py-0.5 font-mono text-[11px] text-stone-300">
                       {inspectTarget.cwe_id}
+                    </span>
+                  )}
+                  {inspectTarget.source && inspectTarget.source !== "manual" && (
+                    <span className="rounded-full border border-champagne-300/30 bg-champagne-300/10 px-2.5 py-0.5 text-[11px] text-champagne-200">
+                      {inspectTarget.source === "ai_code_review" ? "AI code review" : "Dependency scan"}
                     </span>
                   )}
                 </div>
@@ -628,7 +643,7 @@ export function VulnerabilitiesView({
                 </DialogTitle>
                 <DialogDescription>
                   Project: {inspectTarget.project?.name ?? "Unknown"} • Component:{" "}
-                  <span className="font-mono text-sky-300">
+                  <span className="font-mono text-champagne-300">
                     {inspectTarget.affected_component}
                   </span>
                 </DialogDescription>
@@ -636,29 +651,29 @@ export function VulnerabilitiesView({
 
               <div className="space-y-4 text-xs">
                 <div className="rounded-2xl glass-well p-4 space-y-2">
-                  <h4 className="font-semibold text-slate-200">
+                  <h4 className="font-semibold text-stone-200">
                     Technical Description
                   </h4>
-                  <p className="leading-relaxed text-slate-300 whitespace-pre-wrap">
+                  <p className="leading-relaxed text-stone-300 whitespace-pre-wrap">
                     {inspectTarget.description}
                   </p>
                 </div>
 
                 <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
                   <div className="rounded-2xl glass-well p-3">
-                    <span className="text-[11px] text-slate-500">
+                    <span className="text-[11px] text-stone-500">
                       Assigned Engineer
                     </span>
-                    <p className="mt-1 font-medium text-slate-200">
+                    <p className="mt-1 font-medium text-stone-200">
                       {inspectTarget.assignee?.full_name ?? "Unassigned"}
                     </p>
                   </div>
                   <div className="rounded-2xl glass-well p-3">
-                    <span className="text-[11px] text-slate-500">
+                    <span className="text-[11px] text-stone-500">
                       Discovery &amp; Resolution
                     </span>
-                    <p className="mt-1 inline-flex items-center gap-1.5 font-mono text-slate-200">
-                      <Calendar className="h-3.5 w-3.5 text-slate-400" />
+                    <p className="mt-1 inline-flex items-center gap-1.5 font-mono text-stone-200">
+                      <Calendar className="h-3.5 w-3.5 text-stone-400" />
                       {formatDate(inspectTarget.discovered_at)}
                       {inspectTarget.resolved_at
                         ? ` → ${formatDate(inspectTarget.resolved_at)}`
@@ -669,10 +684,10 @@ export function VulnerabilitiesView({
 
                 {inspectTarget.cvss_vector && (
                   <div className="rounded-2xl glass-well p-3">
-                    <span className="text-[11px] text-slate-500">
+                    <span className="text-[11px] text-stone-500">
                       CVSS v3.x Vector
                     </span>
-                    <p className="mt-1 font-mono text-[11px] text-sky-300 break-all">
+                    <p className="mt-1 font-mono text-[11px] text-champagne-300 break-all">
                       {inspectTarget.cvss_vector}
                     </p>
                   </div>
@@ -682,7 +697,7 @@ export function VulnerabilitiesView({
                   <h4 className="font-semibold text-emerald-300">
                     Remediation Notes
                   </h4>
-                  <p className="leading-relaxed text-slate-300 whitespace-pre-wrap">
+                  <p className="leading-relaxed text-stone-300 whitespace-pre-wrap">
                     {inspectTarget.remediation_notes ||
                       "No remediation notes recorded yet."}
                   </p>
@@ -860,8 +875,8 @@ export function VulnerabilitiesView({
                   </div>
                 </div>
 
-                <div className="rounded-2xl glass-well p-2.5 text-[11px] text-slate-400 flex items-start gap-2">
-                  <Info className="mt-0.5 h-3.5 w-3.5 shrink-0 text-sky-300" />
+                <div className="rounded-2xl glass-well p-2.5 text-[11px] text-stone-400 flex items-start gap-2">
+                  <Info className="mt-0.5 h-3.5 w-3.5 shrink-0 text-champagne-300" />
                   <div>
                     <p>{CVSS_GUIDANCE_NOTE}</p>
                     {hasCvssDivergence && (

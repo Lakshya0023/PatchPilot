@@ -110,7 +110,7 @@ export function LoginForm({
         <div className="space-y-1.5">
           <Label htmlFor="login-email">Work email</Label>
           <div className="relative">
-            <Mail className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-500" />
+            <Mail className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-stone-500" />
             <Input
               id="login-email"
               type="email"
@@ -133,13 +133,13 @@ export function LoginForm({
             <Label htmlFor="login-password">Password</Label>
             <Link
               href="/reset-password"
-              className="text-[11px] font-medium text-sky-300 hover:text-sky-200 transition-colors"
+              className="text-[11px] font-medium text-champagne-300 hover:text-champagne-200 transition-colors"
             >
               Forgot password?
             </Link>
           </div>
           <div className="relative">
-            <Lock className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-500" />
+            <Lock className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-stone-500" />
             <Input
               id="login-password"
               type="password"
@@ -176,11 +176,11 @@ export function LoginForm({
         </Button>
       </form>
 
-      <div className="border-t border-white/[0.08] pt-4 text-center text-xs text-slate-400">
+      <div className="border-t border-white/[0.08] pt-4 text-center text-xs text-stone-400">
         New to PatchPilot?{" "}
         <Link
           href="/signup"
-          className="font-medium text-sky-300 hover:text-sky-200 transition-colors"
+          className="font-medium text-champagne-300 hover:text-champagne-200 transition-colors"
         >
           Create a workspace account
         </Link>

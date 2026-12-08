@@ -21,18 +21,18 @@ export function KpiGrid({ metrics }: KpiGridProps) {
       value: metrics.totalProjects,
       subtext: "Tracked SDLC assets",
       icon: FolderGit2,
-      accent: "text-sky-200 bg-sky-400/15",
-      glow: "rgba(56,189,248,0.45)",
-      orb: "bg-sky-400/25",
+      accent: "text-champagne-200 bg-champagne-400/15",
+      glow: "rgba(246,231,200,0.45)",
+      orb: "bg-champagne-400/25",
     },
     {
       label: "Total Vulnerabilities",
       value: metrics.totalVulnerabilities,
       subtext: `Mean CVSS ${metrics.meanCvssScore.toFixed(1)}`,
       icon: ShieldAlert,
-      accent: "text-blue-200 bg-blue-500/20",
-      glow: "rgba(59,130,246,0.55)",
-      orb: "bg-blue-500/30",
+      accent: "text-champagne-200 bg-champagne-500/20",
+      glow: "rgba(232,213,176,0.55)",
+      orb: "bg-champagne-500/30",
     },
     {
       label: "Critical Findings",
@@ -95,7 +95,7 @@ export function KpiGrid({ metrics }: KpiGridProps) {
             )}
           />
           <div className="relative flex items-start justify-between gap-2">
-            <span className="text-xs font-medium text-slate-300">
+            <span className="text-xs font-medium text-stone-300">
               {item.label}
             </span>
             <div
@@ -110,7 +110,7 @@ export function KpiGrid({ metrics }: KpiGridProps) {
           <div className="text-gradient relative mt-3 text-[32px] font-semibold leading-none tracking-tight tabular-nums">
             {item.value}
           </div>
-          <p className="relative mt-2 text-[11px] text-slate-400">
+          <p className="relative mt-2 text-[11px] text-stone-400">
             {item.subtext}
           </p>
         </TiltCard>

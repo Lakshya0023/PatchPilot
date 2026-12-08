@@ -107,9 +107,9 @@ export function SignupForm({ supabaseConfigured }: SignupFormProps) {
           <h2 className="text-sm font-semibold text-white">
             Verify your email to activate workspace
           </h2>
-          <p className="text-xs leading-relaxed text-slate-300">
+          <p className="text-xs leading-relaxed text-stone-300">
             We sent a confirmation link to{" "}
-            <span className="font-mono text-sky-300">{email}</span>. Open the
+            <span className="font-mono text-champagne-300">{email}</span>. Open the
             link to complete onboarding and access PatchPilot.
           </p>
         </div>
@@ -138,7 +138,7 @@ export function SignupForm({ supabaseConfigured }: SignupFormProps) {
         <div className="space-y-1.5">
           <Label htmlFor="signup-name">Full name</Label>
           <div className="relative">
-            <User className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-500" />
+            <User className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-stone-500" />
             <Input
               id="signup-name"
               type="text"
@@ -159,7 +159,7 @@ export function SignupForm({ supabaseConfigured }: SignupFormProps) {
         <div className="space-y-1.5">
           <Label htmlFor="signup-org">Organization / Team name</Label>
           <div className="relative">
-            <Building2 className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-500" />
+            <Building2 className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-stone-500" />
             <Input
               id="signup-org"
               type="text"
@@ -181,7 +181,7 @@ export function SignupForm({ supabaseConfigured }: SignupFormProps) {
         <div className="space-y-1.5">
           <Label htmlFor="signup-email">Work email</Label>
           <div className="relative">
-            <Mail className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-500" />
+            <Mail className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-stone-500" />
             <Input
               id="signup-email"
               type="email"
@@ -203,7 +203,7 @@ export function SignupForm({ supabaseConfigured }: SignupFormProps) {
           <div className="space-y-1.5">
             <Label htmlFor="signup-password">Password</Label>
             <div className="relative">
-              <Lock className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-500" />
+              <Lock className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-stone-500" />
               <Input
                 id="signup-password"
                 type="password"
@@ -224,7 +224,7 @@ export function SignupForm({ supabaseConfigured }: SignupFormProps) {
           <div className="space-y-1.5">
             <Label htmlFor="signup-confirm">Confirm password</Label>
             <div className="relative">
-              <Lock className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-500" />
+              <Lock className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-stone-500" />
               <Input
                 id="signup-confirm"
                 type="password"
@@ -245,7 +245,7 @@ export function SignupForm({ supabaseConfigured }: SignupFormProps) {
           </div>
         </div>
 
-        <p className="text-[11px] text-slate-500">
+        <p className="text-[11px] text-stone-500">
           Creates an isolated security organization with you as founding Admin.
         </p>
 
@@ -265,11 +265,11 @@ export function SignupForm({ supabaseConfigured }: SignupFormProps) {
         </Button>
       </form>
 
-      <div className="border-t border-white/[0.08] pt-4 text-center text-xs text-slate-400">
+      <div className="border-t border-white/[0.08] pt-4 text-center text-xs text-stone-400">
         Already have an account?{" "}
         <Link
           href="/login"
-          className="font-medium text-sky-300 hover:text-sky-200 transition-colors"
+          className="font-medium text-champagne-300 hover:text-champagne-200 transition-colors"
         >
           Sign in
         </Link>

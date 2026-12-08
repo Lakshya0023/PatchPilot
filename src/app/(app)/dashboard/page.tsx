@@ -6,6 +6,7 @@ import {
   FolderGit2,
   Lock,
   Plus,
+  Radar,
   ScrollText,
 } from "lucide-react";
 import { requirePageAuthContext } from "@/lib/auth/context";
@@ -13,8 +14,10 @@ import { fetchDashboardData } from "@/lib/data/dashboard";
 import {
   canCreateProject,
   canCreateVulnerability,
-  canSeedDemoData,
+  canPurgeDemoData,
+  canRunScans,
 } from "@/lib/security/rbac";
+import { DEMO_REPOSITORY_PREFIX } from "@/lib/data/demo";
 import {
   cn,
   ENVIRONMENT_META,
@@ -23,7 +26,7 @@ import {
 } from "@/lib/utils";
 import { KpiGrid } from "@/components/dashboard/kpi-grid";
 import { DashboardCharts } from "@/components/dashboard/dashboard-charts";
-import { SeedDemoButton } from "@/components/dashboard/seed-demo-button";
+import { DemoDataNotice } from "@/components/dashboard/demo-data-notice";
 import { Button } from "@/components/ui/button";
 import {
   Card,
@@ -33,6 +36,7 @@ import {
   CardTitle,
 } from "@/components/ui/card";
 import { EmptyState } from "@/components/ui/empty-state";
+import { SecurityScene } from "@/components/three/security-scene";
 
 export const metadata: Metadata = {
   title: "Dashboard",
@@ -45,48 +49,82 @@ export default async function DashboardPage() {
 
   const allowCreateProject = canCreateProject(auth.role);
   const allowCreateVuln = canCreateVulnerability(auth.role);
-  const allowSeed = canSeedDemoData(auth.role);
+  const allowScan = canRunScans(auth.role);
+
+  const { count: demoProjectCount } = await supabase
+    .from("projects")
+    .select("id", { count: "exact", head: true })
+    .eq("organization_id", auth.activeOrganization.id)
+    .like("repository_url", `${DEMO_REPOSITORY_PREFIX}%`);
 
   return (
     <div className="space-y-6">
-      {/* Header Row */}
-      <div className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
-        <div>
-          <p className="mb-2 inline-flex items-center gap-2 rounded-full border border-white/10 bg-white/[0.05] px-3 py-1 text-[11px] font-medium text-sky-200 backdrop-blur-md">
-            <span className="h-1.5 w-1.5 animate-pulse rounded-full bg-sky-300 shadow-[0_0_8px_rgba(125,211,252,0.9)]" />
-            Security Command Center
-          </p>
-          <h1 className="text-gradient text-3xl font-semibold tracking-tight sm:text-4xl">
-            Welcome back, {auth.profile.full_name.split(" ")[0] || "there"}
-          </h1>
-          <p className="mt-2 text-[13px] text-slate-400">
-            Live vulnerability posture, remediation velocity, and SDLC audit
-            events for{" "}
-            <span className="font-medium text-slate-200">
-              {auth.activeOrganization.name}
-            </span>
-          </p>
+      {/* Hero banner with live 3D AI core */}
+      <section className="glass glass-rim relative overflow-hidden rounded-[32px]">
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute -top-24 right-[12%] h-72 w-72 rounded-full bg-champagne-300/15 blur-3xl"
+        />
+        <div className="relative grid grid-cols-1 items-center lg:grid-cols-[1fr_minmax(320px,440px)]">
+          <div className="p-7 sm:p-9">
+            <p className="mb-4 inline-flex items-center gap-2.5 text-[11px] font-medium uppercase tracking-[0.22em] text-champagne-200">
+              <span className="h-1.5 w-1.5 animate-pulse rounded-full bg-champagne-300 shadow-[0_0_8px_rgba(246,231,200,0.9)]" />
+              Security Command Center
+            </p>
+            <h1 className="font-display text-gradient text-4xl leading-[1.02] sm:text-6xl">
+              Welcome back,{" "}
+              <em className="text-gradient-accent">
+                {auth.profile.full_name.split(" ")[0] || "there"}
+              </em>
+            </h1>
+            <p className="mt-4 max-w-lg text-[13px] leading-relaxed text-stone-400">
+              Live vulnerability posture, remediation velocity, and SDLC audit
+              events for{" "}
+              <span className="font-medium text-stone-200">
+                {auth.activeOrganization.name}
+              </span>
+              .
+            </p>
+            <div className="mt-7 flex flex-wrap items-center gap-2.5">
+              {allowScan && (
+                <Button asChild>
+                  <Link href="/scans">
+                    <Radar className="h-4 w-4" />
+                    Run AI Scan
+                  </Link>
+                </Button>
+              )}
+              {allowCreateVuln && (
+                <Button asChild variant="outline">
+                  <Link href="/vulnerabilities?new=1">
+                    <Plus className="h-4 w-4" />
+                    Log Vulnerability
+                  </Link>
+                </Button>
+              )}
+              {allowCreateProject && (
+                <Button asChild variant="outline">
+                  <Link href="/projects?new=1">
+                    <Plus className="h-4 w-4" />
+                    New Project
+                  </Link>
+                </Button>
+              )}
+            </div>
+          </div>
+          <SecurityScene
+            variant="compact"
+            className="h-64 w-full lg:h-full lg:min-h-[300px]"
+          />
         </div>
-        <div className="flex flex-wrap items-center gap-2.5">
-          {metrics.totalProjects === 0 && allowSeed && <SeedDemoButton />}
-          {allowCreateProject && (
-            <Button asChild variant="outline" size="sm">
-              <Link href="/projects?new=1">
-                <Plus className="h-3.5 w-3.5" />
-                New Project
-              </Link>
-            </Button>
-          )}
-          {allowCreateVuln && (
-            <Button asChild size="sm">
-              <Link href="/vulnerabilities?new=1">
-                <Plus className="h-3.5 w-3.5" />
-                Log Vulnerability
-              </Link>
-            </Button>
-          )}
-        </div>
-      </div>
+      </section>
+
+      {(demoProjectCount ?? 0) > 0 && (
+        <DemoDataNotice
+          count={demoProjectCount ?? 0}
+          canPurge={canPurgeDemoData(auth.role)}
+        />
+      )}
 
       {/* KPI Metrics */}
       <KpiGrid metrics={metrics} />
@@ -118,13 +156,12 @@ export default async function DashboardPage() {
                 icon={FolderGit2}
                 title="No projects registered yet"
                 description={
-                  allowSeed
-                    ? "Create your first application project or load the realistic demonstration dataset into PostgreSQL."
+                  allowCreateProject
+                    ? "Add your first project with its GitHub repository URL, then run an AI scan to detect real vulnerabilities."
                     : "Projects created by Admins or Security Analysts will appear here."
                 }
                 action={
                   <div className="flex flex-wrap justify-center gap-2">
-                    {allowSeed && <SeedDemoButton />}
                     {allowCreateProject && (
                       <Button asChild size="sm">
                         <Link href="/projects?new=1">Create Project</Link>
@@ -146,7 +183,7 @@ export default async function DashboardPage() {
                     >
                       <div className="min-w-0 space-y-1">
                         <div className="flex flex-wrap items-center gap-2">
-                          <span className="truncate text-sm font-medium text-slate-100">
+                          <span className="truncate text-sm font-medium text-stone-100">
                             {project.name}
                           </span>
                           <span
@@ -166,7 +203,7 @@ export default async function DashboardPage() {
                             {statusMeta.label}
                           </span>
                         </div>
-                        <p className="truncate text-xs text-slate-400">
+                        <p className="truncate text-xs text-stone-400">
                           {project.description || "No project description"}
                         </p>
                       </div>
@@ -176,7 +213,7 @@ export default async function DashboardPage() {
                             {project.vulnerability_counts.critical} CRIT
                           </span>
                         )}
-                        <span className="text-slate-300">
+                        <span className="text-stone-300">
                           {project.vulnerability_counts.open} open
                         </span>
                         <span className="text-emerald-400">
@@ -212,11 +249,11 @@ export default async function DashboardPage() {
           <CardContent>
             {!canSeeAuditLogs ? (
               <div className="rounded-2xl glass-well p-6 text-center space-y-2">
-                <Lock className="mx-auto h-6 w-6 text-slate-500" />
-                <p className="text-xs font-medium text-slate-200">
+                <Lock className="mx-auto h-6 w-6 text-stone-500" />
+                <p className="text-xs font-medium text-stone-200">
                   Audit Logs Restricted by RBAC
                 </p>
-                <p className="text-[11px] leading-relaxed text-slate-400">
+                <p className="text-[11px] leading-relaxed text-stone-400">
                   Under least-privilege access control, organization audit logs
                   are accessible only to Admins and Security Analysts.
                 </p>
@@ -234,19 +271,19 @@ export default async function DashboardPage() {
                     key={log.id}
                     className="flex items-start gap-3 rounded-2xl glass-well p-3 transition-colors hover:bg-white/[0.05]"
                   >
-                    <div className="chip-3d mt-0.5 flex h-8 w-8 shrink-0 items-center justify-center rounded-xl text-sky-300">
+                    <div className="chip-3d mt-0.5 flex h-8 w-8 shrink-0 items-center justify-center rounded-xl text-champagne-300">
                       <Activity className="h-3.5 w-3.5" />
                     </div>
                     <div className="min-w-0 flex-1">
                       <div className="flex items-center justify-between gap-2">
-                        <span className="truncate font-mono text-xs font-medium text-slate-100">
+                        <span className="truncate font-mono text-xs font-medium text-stone-100">
                           {log.action}
                         </span>
-                        <span className="shrink-0 text-[10px] text-slate-500">
+                        <span className="shrink-0 text-[10px] text-stone-500">
                           {formatRelativeTime(log.created_at)}
                         </span>
                       </div>
-                      <p className="mt-0.5 truncate text-[11px] text-slate-400">
+                      <p className="mt-0.5 truncate text-[11px] text-stone-400">
                         {log.actor_email ?? "system"} •{" "}
                         <span className="capitalize">{log.resource_type}</span>
                       </p>

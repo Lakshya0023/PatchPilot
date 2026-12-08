@@ -11,17 +11,17 @@ export function SupabaseSetupBanner() {
           </p>
           <p className="leading-relaxed text-amber-100/80">
             Configure your public Supabase URL and publishable/anon key in{" "}
-            <code className="rounded bg-black/40 px-1.5 py-0.5 font-mono text-[11px] text-sky-300">
+            <code className="rounded bg-black/40 px-1.5 py-0.5 font-mono text-[11px] text-champagne-300">
               .env.local
             </code>{" "}
             and apply the SQL migrations in{" "}
-            <code className="rounded bg-black/40 px-1.5 py-0.5 font-mono text-[11px] text-sky-300">
+            <code className="rounded bg-black/40 px-1.5 py-0.5 font-mono text-[11px] text-champagne-300">
               supabase/migrations/
             </code>
             .
           </p>
-          <div className="rounded-lg border border-amber-500/20 bg-black/40 p-2.5 font-mono text-[11px] text-slate-300">
-            <div className="mb-1 flex items-center gap-1.5 text-[10px] uppercase tracking-wider text-slate-400">
+          <div className="rounded-lg border border-amber-500/20 bg-black/40 p-2.5 font-mono text-[11px] text-stone-300">
+            <div className="mb-1 flex items-center gap-1.5 text-[10px] uppercase tracking-wider text-stone-400">
               <Terminal className="h-3 w-3" /> .env.local
             </div>
             <div>NEXT_PUBLIC_SUPABASE_URL=https://&lt;project-ref&gt;.supabase.co</div>

@@ -118,9 +118,9 @@ export function ResetPasswordForm({
           <h2 className="text-sm font-semibold text-white">
             Recovery instructions dispatched
           </h2>
-          <p className="text-xs leading-relaxed text-slate-300">
+          <p className="text-xs leading-relaxed text-stone-300">
             If an account matches{" "}
-            <span className="font-mono text-sky-300">{email}</span>, a secure
+            <span className="font-mono text-champagne-300">{email}</span>, a secure
             password reset link has been sent.
           </p>
         </div>
@@ -150,7 +150,7 @@ export function ResetPasswordForm({
           <div className="space-y-1.5">
             <Label htmlFor="new-password">New password</Label>
             <div className="relative">
-              <Lock className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-500" />
+              <Lock className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-stone-500" />
               <Input
                 id="new-password"
                 type="password"
@@ -170,7 +170,7 @@ export function ResetPasswordForm({
           <div className="space-y-1.5">
             <Label htmlFor="confirm-new-password">Confirm new password</Label>
             <div className="relative">
-              <Lock className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-500" />
+              <Lock className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-stone-500" />
               <Input
                 id="confirm-new-password"
                 type="password"
@@ -205,7 +205,7 @@ export function ResetPasswordForm({
           <div className="space-y-1.5">
             <Label htmlFor="reset-email">Account email</Label>
             <div className="relative">
-              <Mail className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-500" />
+              <Mail className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-stone-500" />
               <Input
                 id="reset-email"
                 type="email"
@@ -240,11 +240,11 @@ export function ResetPasswordForm({
         </form>
       )}
 
-      <div className="border-t border-white/[0.08] pt-4 text-center text-xs text-slate-400">
+      <div className="border-t border-white/[0.08] pt-4 text-center text-xs text-stone-400">
         Remembered your credentials?{" "}
         <Link
           href="/login"
-          className="font-medium text-sky-300 hover:text-sky-200 transition-colors"
+          className="font-medium text-champagne-300 hover:text-champagne-200 transition-colors"
         >
           Back to Sign In
         </Link>

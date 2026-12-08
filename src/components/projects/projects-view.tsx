@@ -10,6 +10,7 @@ import {
   Loader2,
   Pencil,
   Plus,
+  Radar,
   Search,
   ShieldAlert,
   Trash2,
@@ -19,6 +20,7 @@ import { toast } from "sonner";
 import {
   canCreateProject,
   canDeleteProject,
+  canRunScans,
   canUpdateProject,
 } from "@/lib/security/rbac";
 import {
@@ -109,6 +111,7 @@ export function ProjectsView({
   const allowCreate = canCreateProject(role);
   const allowUpdate = canUpdateProject(role);
   const allowDelete = canDeleteProject(role);
+  const allowScan = canRunScans(role);
 
   function openCreateDialog() {
     setEditingProject(null);
@@ -231,10 +234,10 @@ export function ProjectsView({
     <div className="space-y-6">
       <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
         <div>
-          <h1 className="text-gradient text-3xl font-semibold tracking-tight">
+          <h1 className="font-display text-gradient text-4xl">
             Projects
           </h1>
-          <p className="mt-1 text-xs text-slate-400">
+          <p className="mt-1 text-xs text-stone-400">
             Manage SDLC applications, ownership boundaries, and per-project
             vulnerability exposure.
           </p>
@@ -250,7 +253,7 @@ export function ProjectsView({
       {/* Filter Bar */}
       <div className="flex flex-col gap-3 sm:flex-row sm:items-center">
         <div className="relative flex-1 max-w-md">
-          <Search className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-500" />
+          <Search className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-stone-500" />
           <Input
             placeholder="Search projects, descriptions, or owners..."
             value={searchQuery}
@@ -306,7 +309,7 @@ export function ProjectsView({
             return (
               <Card
                 key={project.id}
-                className="flex flex-col justify-between transition-all duration-500 ease-[cubic-bezier(0.22,1.2,0.36,1)] hover:-translate-y-1.5 hover:shadow-[inset_0_1px_0_rgba(255,255,255,0.16),0_30px_60px_-20px_rgba(0,0,0,0.8),0_0_40px_-12px_rgba(59,130,246,0.5)]"
+                className="flex flex-col justify-between transition-all duration-500 ease-[cubic-bezier(0.22,1.2,0.36,1)] hover:-translate-y-1.5 hover:shadow-[inset_0_1px_0_rgba(255,255,255,0.16),0_30px_60px_-20px_rgba(0,0,0,0.8),0_0_40px_-12px_rgba(232,213,176,0.5)]"
               >
                 <CardContent className="p-5 space-y-4">
                   <div className="flex items-start justify-between gap-3">
@@ -364,7 +367,7 @@ export function ProjectsView({
                     )}
                   </div>
 
-                  <p className="text-xs leading-relaxed text-slate-400 line-clamp-3 min-h-[3.5rem]">
+                  <p className="text-xs leading-relaxed text-stone-400 line-clamp-3 min-h-[3.5rem]">
                     {project.description || "No description provided."}
                   </p>
 
@@ -374,30 +377,30 @@ export function ProjectsView({
                       <p className="font-mono text-sm font-semibold text-rose-400">
                         {project.vulnerability_counts.critical}
                       </p>
-                      <p className="text-[10px] text-slate-500">Critical</p>
+                      <p className="text-[10px] text-stone-500">Critical</p>
                     </div>
                     <div>
                       <p className="font-mono text-sm font-semibold text-amber-300">
                         {project.vulnerability_counts.open}
                       </p>
-                      <p className="text-[10px] text-slate-500">Open</p>
+                      <p className="text-[10px] text-stone-500">Open</p>
                     </div>
                     <div>
                       <p className="font-mono text-sm font-semibold text-emerald-400">
                         {project.vulnerability_counts.resolved}
                       </p>
-                      <p className="text-[10px] text-slate-500">Resolved</p>
+                      <p className="text-[10px] text-stone-500">Resolved</p>
                     </div>
                   </div>
 
                   {/* Metadata Footer */}
-                  <div className="space-y-1.5 border-t border-white/[0.08] pt-3 text-[11px] text-slate-400">
+                  <div className="space-y-1.5 border-t border-white/[0.08] pt-3 text-[11px] text-stone-400">
                     <div className="flex items-center justify-between gap-2">
                       <span className="inline-flex items-center gap-1.5 truncate">
-                        <UserIcon className="h-3 w-3 text-slate-500" />
+                        <UserIcon className="h-3 w-3 text-stone-500" />
                         {project.owner?.full_name ?? "Unassigned"}
                       </span>
-                      <span className="inline-flex items-center gap-1.5 shrink-0 font-mono text-[10px] text-slate-500">
+                      <span className="inline-flex items-center gap-1.5 shrink-0 font-mono text-[10px] text-stone-500">
                         <Calendar className="h-3 w-3" />
                         {formatDate(project.created_at)}
                       </span>
@@ -406,17 +409,26 @@ export function ProjectsView({
                     <div className="flex items-center justify-between pt-1">
                       <Link
                         href={`/vulnerabilities?projectId=${project.id}`}
-                        className="inline-flex items-center gap-1 text-xs font-medium text-sky-300 hover:text-sky-200"
+                        className="inline-flex items-center gap-1 text-xs font-medium text-champagne-300 hover:text-champagne-200"
                       >
                         <ShieldAlert className="h-3.5 w-3.5" />
                         Inspect {project.vulnerability_counts.total} findings
                       </Link>
+                      {allowScan && (
+                        <Link
+                          href={`/scans?projectId=${project.id}`}
+                          className="inline-flex items-center gap-1 rounded-full border border-champagne-300/25 bg-champagne-300/10 px-2.5 py-1 text-[11px] font-medium text-champagne-200 transition-colors hover:bg-champagne-300/20"
+                        >
+                          <Radar className="h-3 w-3" />
+                          AI Scan
+                        </Link>
+                      )}
                       {project.repository_url && (
                         <a
                           href={project.repository_url}
                           target="_blank"
                           rel="noopener noreferrer"
-                          className="inline-flex items-center gap-1 text-[11px] text-slate-400 hover:text-slate-200"
+                          className="inline-flex items-center gap-1 text-[11px] text-stone-400 hover:text-stone-200"
                         >
                           Repo
                           <ExternalLink className="h-3 w-3" />
@@ -558,6 +570,10 @@ export function ProjectsView({
                     }))
                   }
                 />
+                <p className="text-[11px] leading-relaxed text-stone-500">
+                  Add a GitHub URL so the AI Scanner can review this
+                  project&apos;s real code and dependencies.
+                </p>
               </div>
             </div>
 

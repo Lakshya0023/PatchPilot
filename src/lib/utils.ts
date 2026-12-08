@@ -91,8 +91,8 @@ export const SEVERITY_META: Record<
   informational: {
     label: "Info",
     badgeClass:
-      "bg-slate-500/15 text-slate-300 border border-slate-500/30",
-    dotClass: "bg-slate-400",
+      "bg-stone-500/15 text-stone-300 border border-stone-500/30",
+    dotClass: "bg-stone-400",
     color: "#94a3b8",
   },
 };
@@ -107,11 +107,11 @@ export const VULNERABILITY_STATUS_META: Record<
   },
   in_progress: {
     label: "In Progress",
-    badgeClass: "bg-blue-500/15 text-blue-200 border border-blue-400/30",
+    badgeClass: "bg-champagne-400/15 text-champagne-200 border border-champagne-300/30",
   },
   in_review: {
     label: "In Review",
-    badgeClass: "bg-sky-400/15 text-sky-200 border border-sky-400/30",
+    badgeClass: "bg-stone-300/10 text-stone-100 border border-stone-300/30",
   },
   resolved: {
     label: "Resolved",
@@ -124,7 +124,7 @@ export const VULNERABILITY_STATUS_META: Record<
   },
   false_positive: {
     label: "False Positive",
-    badgeClass: "bg-slate-500/15 text-slate-400 border border-slate-600/40",
+    badgeClass: "bg-stone-500/15 text-stone-400 border border-stone-600/40",
   },
 };
 
@@ -143,11 +143,11 @@ export const PROJECT_STATUS_META: Record<
   },
   on_hold: {
     label: "On Hold",
-    badgeClass: "bg-slate-500/15 text-slate-300 border border-slate-500/30",
+    badgeClass: "bg-stone-500/15 text-stone-300 border border-stone-500/30",
   },
   archived: {
     label: "Archived",
-    badgeClass: "bg-zinc-500/15 text-zinc-400 border border-zinc-600/30",
+    badgeClass: "bg-stone-600/15 text-stone-500 border border-stone-600/30",
   },
 };
 
@@ -157,19 +157,19 @@ export const ENVIRONMENT_META: Record<
 > = {
   production: {
     label: "Production",
-    badgeClass: "bg-sky-500/10 text-sky-300 border border-sky-500/25",
+    badgeClass: "bg-champagne-400/10 text-champagne-200 border border-champagne-300/25",
   },
   staging: {
     label: "Staging",
-    badgeClass: "bg-blue-500/10 text-blue-200 border border-blue-400/25",
+    badgeClass: "bg-stone-300/10 text-stone-100 border border-stone-300/25",
   },
   development: {
     label: "Development",
-    badgeClass: "bg-slate-500/10 text-slate-300 border border-slate-500/25",
+    badgeClass: "bg-stone-500/10 text-stone-300 border border-stone-500/25",
   },
   internal: {
     label: "Internal",
-    badgeClass: "bg-teal-400/10 text-teal-200 border border-teal-400/25",
+    badgeClass: "bg-champagne-700/20 text-champagne-300 border border-champagne-600/30",
   },
 };
 
@@ -179,14 +179,14 @@ export const ROLE_BADGE_META: Record<
 > = {
   admin: {
     label: "Admin",
-    badgeClass: "bg-sky-500/15 text-sky-300 border border-sky-500/30",
+    badgeClass: "bg-champagne-400/15 text-champagne-200 border border-champagne-300/30",
   },
   security_analyst: {
     label: "Security Analyst",
-    badgeClass: "bg-teal-400/15 text-teal-200 border border-teal-400/30",
+    badgeClass: "bg-stone-300/10 text-stone-100 border border-stone-300/30",
   },
   developer: {
     label: "Developer",
-    badgeClass: "bg-slate-500/15 text-slate-300 border border-slate-500/30",
+    badgeClass: "bg-stone-500/15 text-stone-300 border border-stone-500/30",
   },
 };

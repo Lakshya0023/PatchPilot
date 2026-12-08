@@ -21,7 +21,7 @@ export function HeroOrb({ className, showChips = true }: HeroOrbProps) {
       )}
     >
       {/* Soft light pool underneath */}
-      <div className="absolute left-1/2 top-[88%] h-10 w-2/3 -translate-x-1/2 rounded-[100%] bg-blue-600/35 blur-2xl" />
+      <div className="absolute left-1/2 top-[88%] h-10 w-2/3 -translate-x-1/2 rounded-[100%] bg-champagne-600/35 blur-2xl" />
 
       <div className="absolute inset-[12%] animate-float [perspective:900px] [transform-style:preserve-3d]">
         <div className="orb-ring orb-ring--a" />
@@ -32,7 +32,7 @@ export function HeroOrb({ className, showChips = true }: HeroOrbProps) {
           <svg
             viewBox="0 0 24 24"
             fill="none"
-            className="h-[42%] w-[42%] drop-shadow-[0_0_18px_rgba(56,189,248,0.7)]"
+            className="h-[42%] w-[42%] drop-shadow-[0_0_18px_rgba(246,231,200,0.7)]"
           >
             <defs>
               <linearGradient id="orbShield" x1="4" y1="2" x2="20" y2="22">
@@ -66,7 +66,7 @@ export function HeroOrb({ className, showChips = true }: HeroOrbProps) {
               <ShieldAlert className="h-3.5 w-3.5" />
             </span>
             <div className="leading-tight">
-              <p className="text-[10px] text-slate-400">Critical</p>
+              <p className="text-[10px] text-stone-400">Critical</p>
               <p className="font-mono text-xs font-semibold text-white">
                 CVSS 9.8
               </p>
@@ -74,11 +74,11 @@ export function HeroOrb({ className, showChips = true }: HeroOrbProps) {
           </div>
 
           <div className="glass glass-rim absolute right-0 top-[38%] flex animate-float items-center gap-2 rounded-2xl px-3 py-2 [animation-delay:-4s]">
-            <span className="chip-3d flex h-7 w-7 items-center justify-center rounded-xl text-sky-300">
+            <span className="chip-3d flex h-7 w-7 items-center justify-center rounded-xl text-champagne-300">
               <Lock className="h-3.5 w-3.5" />
             </span>
             <div className="leading-tight">
-              <p className="text-[10px] text-slate-400">Isolation</p>
+              <p className="text-[10px] text-stone-400">Isolation</p>
               <p className="text-xs font-semibold text-white">RLS enforced</p>
             </div>
           </div>
@@ -88,7 +88,7 @@ export function HeroOrb({ className, showChips = true }: HeroOrbProps) {
               <CheckCircle2 className="h-3.5 w-3.5" />
             </span>
             <div className="leading-tight">
-              <p className="text-[10px] text-slate-400">Remediation</p>
+              <p className="text-[10px] text-stone-400">Remediation</p>
               <p className="text-xs font-semibold text-white">Verified fix</p>
             </div>
           </div>

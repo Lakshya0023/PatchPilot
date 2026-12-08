@@ -27,13 +27,13 @@ export default async function AnalyticsPage() {
     <div className="space-y-6">
       <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
         <div>
-          <h1 className="text-gradient text-3xl font-semibold tracking-tight">
+          <h1 className="font-display text-gradient text-4xl">
             Risk Analytics
           </h1>
-          <p className="mt-1 text-xs text-slate-400">
+          <p className="mt-1 text-xs text-stone-400">
             Live vulnerability distribution, remediation throughput, and
             per-application exposure for{" "}
-            <span className="font-medium text-slate-200">
+            <span className="font-medium text-stone-200">
               {auth.activeOrganization.name}
             </span>
           </p>
@@ -43,14 +43,14 @@ export default async function AnalyticsPage() {
           <Card className="px-4 py-2">
             <CardContent className="p-0 flex items-center gap-4 text-xs">
               <div>
-                <span className="text-slate-400">Mean CVSS</span>
-                <p className="font-mono text-sm font-semibold text-sky-300">
+                <span className="text-stone-400">Mean CVSS</span>
+                <p className="font-mono text-sm font-semibold text-champagne-300">
                   {metrics.meanCvssScore.toFixed(1)}
                 </p>
               </div>
               <div className="h-6 w-px bg-white/10" />
               <div>
-                <span className="text-slate-400">Remediation Rate</span>
+                <span className="text-stone-400">Remediation Rate</span>
                 <p className="font-mono text-sm font-semibold text-emerald-400">
                   {remediationRate}%
                 </p>

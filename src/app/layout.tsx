@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { Geist, Geist_Mono } from "next/font/google";
+import { Geist, Geist_Mono, Instrument_Serif } from "next/font/google";
 import { Toaster } from "sonner";
 import { LiquidBackground } from "@/components/ui/liquid-background";
 import "./globals.css";
@@ -12,6 +12,13 @@ const geistSans = Geist({
 const geistMono = Geist_Mono({
   variable: "--font-geist-mono",
   subsets: ["latin"],
+});
+
+const instrumentSerif = Instrument_Serif({
+  variable: "--font-instrument-serif",
+  subsets: ["latin"],
+  weight: "400",
+  style: ["normal", "italic"],
 });
 
 export const metadata: Metadata = {
@@ -31,9 +38,9 @@ export default function RootLayout({
   return (
     <html
       lang="en"
-      className={`${geistSans.variable} ${geistMono.variable} dark h-full antialiased`}
+      className={`${geistSans.variable} ${geistMono.variable} ${instrumentSerif.variable} dark h-full antialiased`}
     >
-      <body className="min-h-full text-slate-100 selection:bg-sky-400/30 selection:text-white">
+      <body className="min-h-full text-stone-100 selection:bg-champagne-300/30 selection:text-white">
         <LiquidBackground />
         {children}
         <Toaster
@@ -42,7 +49,7 @@ export default function RootLayout({
           richColors
           toastOptions={{
             className:
-              "!rounded-2xl !border !border-white/10 !bg-slate-900/70 !text-slate-100 !shadow-[inset_0_1px_0_rgba(255,255,255,0.12),0_20px_50px_-12px_rgba(0,0,0,0.7)] !backdrop-blur-2xl",
+              "!rounded-2xl !border !border-white/10 !bg-stone-900/75 !text-stone-100 !shadow-[inset_0_1px_0_rgba(255,255,255,0.12),0_20px_50px_-12px_rgba(0,0,0,0.7)] !backdrop-blur-2xl",
           }}
         />
       </body>

@@ -6,6 +6,7 @@ const PROTECTED_PREFIXES = [
   "/dashboard",
   "/projects",
   "/vulnerabilities",
+  "/scans",
   "/analytics",
   "/audit-logs",
   "/settings",

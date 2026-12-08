@@ -23,6 +23,12 @@ export type VulnerabilityStatus =
   | "accepted_risk"
   | "false_positive";
 
+export type VulnerabilitySource = "manual" | "ai_code_review" | "dependency_scan";
+
+export type ScanMode = "repository" | "snippet";
+
+export type ScanStatus = "running" | "completed" | "failed";
+
 export type AuditResourceType =
   | "auth"
   | "organization"
@@ -107,8 +113,38 @@ export interface Vulnerability {
   discovered_at: string;
   resolved_at: string | null;
   remediation_notes: string;
+  /** Present once migration 202612080001_ai_scans.sql is applied. */
+  source?: VulnerabilitySource;
+  scan_id?: string | null;
+  fingerprint?: string | null;
   created_at: string;
   updated_at: string;
+}
+
+export interface Scan {
+  id: string;
+  organization_id: string;
+  project_id: string;
+  mode: ScanMode;
+  status: ScanStatus;
+  target: string;
+  commit_sha: string | null;
+  files_analyzed: number;
+  dependencies_checked: number;
+  findings_total: number;
+  findings_new: number;
+  ai_model: string | null;
+  summary: string;
+  error_message: string | null;
+  started_by: string | null;
+  started_at: string;
+  completed_at: string | null;
+  created_at: string;
+  updated_at: string;
+}
+
+export interface ScanWithProject extends Scan {
+  project: Pick<Project, "id" | "name"> | null;
 }
 
 export interface VulnerabilityWithRelations extends Vulnerability {
